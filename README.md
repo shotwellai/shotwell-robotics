@@ -63,7 +63,7 @@ GitHub Pages provisions the HTTPS certificate and redirects `www` to the canonic
 
 - Floor: geometry made in `scan.js`. No scan data, photographs, or drawings from a project.
 - Not loaded by the page: the procedural robot model in `robots.js`, and Three.js 0.180.0 in `assets/vendor/three/` (MIT license included).
-- Shotwell logo and favicon: existing company brand assets from `shotwellai/website`.
+- Shotwell logo and favicon: existing company brand assets from `shotwellai/website`. The favicon files are the same set that shotwell.ai uses.
 - Typeface: Archivo (variable width and weight), as the unmodified Latin WOFF2 subset from [Fontsource](https://fontsource.org/) (`@fontsource-variable/archivo` 5.3.1). It uses the SIL Open Font License 1.1. The license file is in `assets/fonts/`.
 - Link-preview image: `assets/og.png`, a 1200 × 630 capture of the headline and the sheet.
 - Not loaded by the page: the [Lucide](https://lucide.dev) icons in `assets/icons/` (ISC license included).
