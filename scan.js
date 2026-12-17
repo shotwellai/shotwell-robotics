@@ -167,8 +167,12 @@ const ROUTE = [[1, 10], [7.5, 10], [7.5, 16.5], [7.5, 10], [15, 10], [15, 4.4], 
 // Letters only. Number bubbles look like the issue marks.
 const GRID_LETTERS = [0, 6, 12, 18, 24, 30, 36];
 
-// Timing of the opening sequence, in seconds.
-const WALK = [.4, 4.6], PLAN_IN = [4.7, 6.3], ISSUE_AT = [6.5, 6.9, 7.3, 7.7], END = 9.5;
+// Trace the footprint, build the scan from the slab up, then tilt into plan view.
+// All times are in seconds.
+const PLAN_IN = [0, 1.1], WALK = [.4, 3.9], BUILD = [.45, 3.65], TILT = [2.7, 4.65];
+const ROW_RISE = .34, STAGGER = .65;
+const ISSUE_AT = [4.6, 4.9, 5.2, 5.5], MARK_RISE = .3;
+const END = ISSUE_AT[ISSUE_AT.length - 1] + MARK_RISE;
 
 let routeSamples = [];  // x, y, time
 let photoPins = [];     // x, y, time
@@ -197,24 +201,16 @@ function prepare() {
     travelled += leg.length;
   }
 
-  // A point comes into view when the scanner passes within 7 m of it.
+  // Start on the slab. Each successive row rises a little later, with a
+  // slight stagger across the floor in the direction of the walk.
   const count = points.length / 3;
+  const climb = BUILD[1] - BUILD[0] - ROW_RISE - STAGGER;
   revealAt = new Float32Array(count);
-  for (let i = 0; i < count; i++) {
-    const x = points[3 * i], y = points[3 * i + 1];
-    let best = Infinity, nearest = Infinity, nearestTime = 0;
-    for (const [sx, sy, time] of routeSamples) {
-      const distance = Math.hypot(x - sx, y - sy);
-      if (distance < 7) best = Math.min(best, time + distance * .035);
-      if (distance < nearest) { nearest = distance; nearestTime = time; }
-    }
-    revealAt[i] = Number.isFinite(best) ? best : nearestTime + .3;
-  }
-
-  // Low points are dim and high points are bright. This gives the walls their depth.
   buckets = [[], [], [], []];
   for (let i = 0; i < count; i++) {
-    const z = points[3 * i + 2];
+    const x = points[3 * i], y = points[3 * i + 1], z = points[3 * i + 2];
+    const across = .75 * x / FLOOR[0] + .25 * y / FLOOR[1];
+    if (z > 0) revealAt[i] = BUILD[0] + climb * z / WALL_HEIGHT + STAGGER * across;
     buckets[z < .05 ? 0 : z < 1 ? 1 : z < 2 ? 2 : 3].push(i);
   }
 }
@@ -270,9 +266,47 @@ function cloud([x1, y1, x2, y2]) {
   ctx.closePath();
 }
 
+function drawScan(time, size) {
+  // A change of visit fades the new points in and the old points out.
+  const fade = reducedMotion.matches ? 1 : Math.min(1, (time - visitChangedAt) / .45);
+  const now = 1 << visit, before = 1 << previousVisit;
+  const building = time < BUILD[1];
+  ctx.fillStyle = POINT;
+  buckets.forEach((bucket, shade) => {
+    const base = BUCKET_ALPHA[shade];
+    ctx.globalAlpha = base;
+    for (const i of bucket) {
+      if (building && time < revealAt[i]) continue;
+      const isNow = pointVisits[i] & now;
+      const wasBefore = fade < 1 && (pointVisits[i] & before);
+      if (!isNow && !wasBefore) continue;
+      const opacity = isNow ? (wasBefore ? 1 : fade) : 1 - fade;
+
+      // Lift each row the last 30 cm in world space. The slab stays at z = 0.
+      const z = points[3 * i + 2];
+      const rise = building && z > 0 ? Math.min(1, (time - revealAt[i]) / ROW_RISE) : 1;
+      const height = rise < 1 ? z - Math.min(.3, z) * (1 - rise) ** 2 : z;
+      const [x, y] = project(points[3 * i], points[3 * i + 1], height);
+
+      // Highlight the moving edge, then leave the original scan points in place.
+      if (rise < 1) {
+        ctx.fillStyle = PLAN;
+        ctx.globalAlpha = opacity * Math.sin(Math.PI * rise);
+        ctx.fillRect(x - .3, y - .3, size + .6, size + .6);
+        ctx.fillStyle = POINT;
+      }
+      if (building || fade < 1) ctx.globalAlpha = base * opacity * rise;
+      ctx.fillRect(x, y, size, size);
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+
 function draw(time) {
-  // The view starts low and comes up when the plan arrives.
-  pitch = .66 + .24 * ease(span(time, [PLAN_IN[0] - .4, PLAN_IN[1]]));
+  // Keep the view low while the walls grow, then ease into the inspection angle.
+  const tilt = Math.max(0, Math.min(1, span(time, TILT)));
+  const overhead = tilt * tilt * (3 - 2 * tilt);
+  pitch = .42 + .48 * overhead;
   yaw = -.24 + dragYaw + (reducedMotion.matches ? 0 : .05 * Math.sin(time / 7));
   // A turned floor is wider and taller on the screen. Make it smaller so that it stays in view.
   shrink = dragYaw < 0 ? 1 + .56 * dragYaw : 1 - .3 * dragYaw;
@@ -281,33 +315,12 @@ function draw(time) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
-  if (layers.scan) {
-    // A change of visit fades the new points in and the old points out.
-    const fade = reducedMotion.matches ? 1 : Math.min(1, (time - visitChangedAt) / .45);
-    const now = 1 << visit, before = 1 << previousVisit, size = small ? 1.1 : 1.4;
-    ctx.fillStyle = POINT;
-    buckets.forEach((bucket, shade) => {
-      const base = BUCKET_ALPHA[shade];
-      ctx.globalAlpha = base;
-      for (const i of bucket) {
-        if (revealAt[i] > time) continue;
-        const isNow = pointVisits[i] & now;
-        if (fade >= 1) { if (!isNow) continue; }
-        else {
-          const wasBefore = pointVisits[i] & before;
-          if (!isNow && !wasBefore) continue;
-          ctx.globalAlpha = base * (isNow && wasBefore ? 1 : isNow ? fade : 1 - fade);
-        }
-        const [x, y] = project(points[3 * i], points[3 * i + 1], points[3 * i + 2]);
-        ctx.fillRect(x, y, size, size);
-      }
-    });
-    ctx.globalAlpha = 1;
-  }
+  if (layers.scan) drawScan(time, small ? 1.1 : 1.4);
 
   if (layers.plan) {
     const shown = ease(span(time, PLAN_IN)), progress = shown * planLines.length / 4;
     ctx.strokeStyle = PLAN;
+    ctx.globalAlpha = .5 + .5 * overhead;
     ctx.lineWidth = small ? 1 : 1.3;
     ctx.beginPath();
     for (let i = 0; i < progress; i++) {
@@ -318,11 +331,12 @@ function draw(time) {
       ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
     }
     ctx.stroke();
+    ctx.globalAlpha = 1;
 
     // Grid bubbles, as on a drawing. The issues name these grid lines.
-    if (shown > 0) {
+    if (overhead > 0) {
       const radius = small ? 7 : 10;
-      ctx.globalAlpha = shown;
+      ctx.globalAlpha = overhead;
       ctx.lineWidth = 1;
       ctx.font = `600 ${small ? 9 : 11}px Archivo, system-ui, sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -375,11 +389,13 @@ function draw(time) {
   tags = [];
   if (layers.issues) ISSUES.forEach((issue, index) => {
     if (!shows(issue, visit) || time < ISSUE_AT[index]) return;
+    const lift = ease((time - ISSUE_AT[index]) / MARK_RISE);
+    ctx.globalAlpha = lift;
     const active = index === selected;
     const color = issue.status === 'review' ? MARKUP : issue.status === 'compared' ? OK : INK;
     if (issue.cloud) {
       cloud(issue.cloud);
-      if (active) { ctx.fillStyle = color; ctx.globalAlpha = .16; ctx.fill(); ctx.globalAlpha = 1; }
+      if (active) { ctx.fillStyle = color; ctx.globalAlpha = .16 * lift; ctx.fill(); ctx.globalAlpha = lift; }
       ctx.strokeStyle = color;
       ctx.lineWidth = active ? 2.4 : 1.4;
       if (issue.status === 'unverified') ctx.setLineDash([5, 4]);
@@ -387,7 +403,7 @@ function draw(time) {
       ctx.setLineDash([]);
     }
     // A leader from the floor up to the numbered mark.
-    const [fx, fy] = project(issue.at[0], issue.at[1], 0), [x, y] = project(issue.at[0], issue.at[1], WALL_HEIGHT + 1.6);
+    const [fx, fy] = project(issue.at[0], issue.at[1], 0), [x, y] = project(issue.at[0], issue.at[1], (WALL_HEIGHT + 1.6) * lift);
     const radius = (small ? 9 : 11) + (active ? 2 : 0);
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.2;
@@ -403,12 +419,14 @@ function draw(time) {
     ctx.font = `700 ${small ? 11 : 13}px Archivo, system-ui, sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(index + 1), x, y + .5);
+    ctx.globalAlpha = 1;
     tags.push({index, x, y});
   });
 }
 
-// The clock moves only while the floor is in view, so the sequence does not play unseen.
-let elapsed = 0, last = null, visible = true, frame = 0;
+// Wait until enough of the canvas is in view to see the slab before starting.
+const START_VISIBLE = .35;
+let elapsed = 0, last = null, visible = false, frame = 0;
 function tick(now) {
   frame = 0;
   if (last !== null) elapsed += Math.min(.1, (now - last) / 1000);
@@ -507,7 +525,10 @@ prepare();
 resize();
 selectVisit(LAST_VISIT);
 new ResizeObserver(() => { resize(); request(); }).observe(canvas);
-new IntersectionObserver(entries => { visible = entries[0].isIntersecting; if (visible) request(); }).observe(canvas);
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting && (elapsed > 0 || entry.intersectionRatio >= START_VISIBLE);
+  if (visible) request();
+}, {threshold: [0, START_VISIBLE]}).observe(canvas);
 document.addEventListener('visibilitychange', request);
 reducedMotion.addEventListener('change', request);
 document.fonts?.ready.then(request);
