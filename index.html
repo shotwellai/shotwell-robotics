@@ -3,109 +3,150 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#202823">
-  <title>Shotwell Robotics | Robotics for construction</title>
-  <meta name="description" content="Shotwell develops robotics for construction companies. We're bringing intelligent machines to the physical work of building, in partnership with the people who do it.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Shotwell Robotics | Site QA/QC for general contractors</title>
+  <meta name="description" content="Shotwell walks your site and collects LiDAR and image data. We check every walk against your plans and your specs.">
   <link rel="canonical" href="https://shotwellrobotics.com/">
-  <link rel="icon" href="assets/favicon-bold.svg" type="image/svg+xml">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Shotwell Robotics | Robotics for construction">
-  <meta property="og:description" content="Intelligent machines for the physical work of building. Developed with construction companies, around the realities of the jobsite.">
+  <meta property="og:title" content="Shotwell Robotics | Site QA/QC for general contractors">
+  <meta property="og:description" content="Know what is happening on your site. Now, not after it happens.">
   <meta property="og:url" content="https://shotwellrobotics.com/">
-  <meta property="og:image" content="https://shotwellrobotics.com/assets/construction.jpg">
+  <meta property="og:image" content="https://shotwellrobotics.com/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;450;500;550;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/construction.jpg" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/controls/OrbitControls.js":"./assets/vendor/three/OrbitControls.js"}}</script>
-  <script src="script.js" defer></script>
-  <script type="module" src="robots.js"></script>
+  <script type="module" src="scan.js"></script>
+  <!-- RB2B visitor identification, with the same key as shotwell.ai. It loads only on the live site. -->
+  <script>if (/(^|\.)shotwellrobotics\.com$/.test(location.hostname)) !function(key) {if (window.reb2b) return;window.reb2b = {loaded: true};var s = document.createElement("script");s.async = true;s.src = "https://b2bjsstore.s3.us-west-2.amazonaws.com/b/" + key + "/" + key + ".js.gz";document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.getElementsByTagName("script")[0]);}("7N850HKY3RN1");</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-header">
     <a class="brand" href="#" aria-label="Shotwell Robotics home"><img src="assets/shotwell-logo-horizontal-black.svg" width="152" height="48" alt="Shotwell"><span>Robotics</span></a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span class="icon menu-icon" aria-hidden="true"></span></button>
-    <nav id="navigation" aria-label="Main navigation">
-      <a href="#approach">Our approach</a><a href="#products">Products</a>
-      <a href="#contact" class="nav-contact">Build with us <span class="icon arrow-up-right" aria-hidden="true"></span></a>
-    </nav>
+    <a class="button small header-cta" href="mailto:hello@shotwellrobotics.com?subject=Site%20scan">Get your site scanned</a>
   </header>
+
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <img class="hero-image" src="assets/construction.jpg" width="2400" height="1600" alt="Concrete building structures, tower cranes, and steel reinforcement on an active construction site" fetchpriority="high">
-      <div class="hero-shade"></div>
-      <div class="hero-top"><span class="eyebrow">Shotwell Robotics</span><span class="eyebrow hero-note">Built around the jobsite</span></div>
-      <div class="hero-content">
-        <h1 id="hero-title">Robotics for<br>construction.</h1>
-        <p>We develop intelligent machines for the physical work of building. More capability for your crew. More progress on site.</p>
-        <a class="button" href="#contact">Let's build together <span class="icon arrow-up-right" aria-hidden="true"></span></a>
-      </div>
-      <a class="hero-bottom" href="#approach"><span>From real work to useful robotics</span><span class="icon arrow-down" aria-hidden="true"></span></a>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title"><span>Know what’s happening on your site.</span> <span>Now, not after it happens.</span></h1>
+      <p>Shotwell walks your site and collects LiDAR and image data. We check every walk against your plans and your specs, to make sure things go as planned.</p>
+      <a class="button" href="mailto:hello@shotwellrobotics.com?subject=Site%20scan">Get your site scanned</a>
     </section>
 
-    <section class="intro section" id="approach" aria-labelledby="approach-title">
-      <div class="section-label"><span class="index">01</span><span class="eyebrow">Our approach</span></div>
-      <div class="intro-layout">
-        <h2 id="approach-title">The next generation<br>of your jobsite.</h2>
-        <div class="intro-copy"><p class="lead">Construction is physical, skilled, and full of variables. Robotics has to meet it there.</p><p>Shotwell is developing robots that help construction companies take on demanding, repetitive work. We start with the task, the crew, and the conditions on site, then build the technology around them.</p><p>Our aim is simple: give the people who build more capacity to get the job done.</p></div>
-      </div>
-      <div class="principles" aria-label="Development priorities"><span>Practical work</span><span>Human oversight</span><span>Measurable progress</span></div>
-    </section>
+    <section class="sheet" aria-label="Example floor">
+      <div class="floor"><canvas aria-hidden="true"></canvas></div>
 
-    <section class="products section" id="products" aria-labelledby="products-title">
-      <div class="section-label"><span class="index">02</span><span class="eyebrow">Our products</span></div>
-      <div class="section-heading"><h2 id="products-title">Useful on the ground.</h2><p>Two ways we're bringing robotics to construction: a helping hand for drywall application, and another set of eyes for quality checks.</p></div>
-      <div class="product-grid">
-        <article class="product" aria-labelledby="drywall-title">
-          <div class="product-topline"><span class="eyebrow">01 / Application</span><span class="product-code">DW</span></div>
-          <div class="product-visual">
-            <div class="robot-view" data-robot="drywall" role="img" aria-label="Solid 3D drywall robot concept: four-wheeled base, three-stage telescoping mast, articulated arm, and application tool."><p class="render-fallback" hidden>3D preview unavailable.</p></div>
-          </div>
-          <h3 id="drywall-title">Drywall application robot</h3>
-          <p class="product-description">An extra arm for drywall work. A mobile platform brings a mast-mounted application arm to the work area.</p>
-          <dl class="hardware"><div><dt>Mobility</dt><dd>Wheeled base</dd></div><div><dt>Reach</dt><dd>Telescoping mast</dd></div><div><dt>Working head</dt><dd>Articulated application arm</dd></div></dl>
-          <ol class="product-walkthrough"><li><strong>Position.</strong> Move the wheeled base to the wall.</li><li><strong>Raise.</strong> Extend the telescoping mast to working height.</li><li><strong>Apply.</strong> Use the arm to position the application tool at the surface.</li></ol>
-          <a class="text-link" href="mailto:hello@shotwellrobotics.com?subject=Drywall%20application%20robot">Talk drywall with us <span class="icon arrow-up-right" aria-hidden="true"></span></a>
-        </article>
-        <article class="product" aria-labelledby="qc-title">
-          <div class="product-topline"><span class="eyebrow">02 / Inspection</span><span class="product-code">QC</span></div>
-          <div class="product-visual">
-            <div class="robot-view" data-robot="qc" role="img" aria-label="Solid 3D quality-check robot concept: four-wheeled base, telescoping mast, camera lens, and cylindrical LiDAR sensor."><p class="render-fallback" hidden>3D preview unavailable.</p></div>
-          </div>
-          <h3 id="qc-title">Quality-check robot</h3>
-          <p class="product-description">Another set of eyes on the work. A camera and LiDAR bring visual and spatial information together for construction quality checks.</p>
-          <dl class="hardware"><div><dt>Mobility</dt><dd>Wheeled base</dd></div><div><dt>Reach</dt><dd>Telescoping mast</dd></div><div><dt>Sensor head</dt><dd>Camera + LiDAR</dd></div></dl>
-          <ol class="product-walkthrough"><li><strong>Position.</strong> Bring the robot to the area being checked.</li><li><strong>Raise.</strong> Adjust the mast to place the sensors at inspection height.</li><li><strong>Inspect.</strong> Capture images and spatial measurements with the camera and LiDAR.</li></ol>
-          <a class="text-link" href="mailto:hello@shotwellrobotics.com?subject=Quality-check%20robot">Talk quality checks with us <span class="icon arrow-up-right" aria-hidden="true"></span></a>
-        </article>
-      </div>
-    </section>
-
-    <section class="partnership section" aria-labelledby="partnership-title">
-      <div class="section-label"><span class="index">03</span><span class="eyebrow">Developed with builders</span></div>
-      <div class="partnership-layout">
-        <div><h2 id="partnership-title">Your hardest task.<br>Our starting point.</h2><p>Good robotics starts with a close look at real work. We're looking to connect with contractors and construction teams who want to help shape what comes next.</p><a class="text-link" href="#contact">Tell us about your jobsite <span class="icon arrow-up-right" aria-hidden="true"></span></a></div>
-        <ol class="steps">
-          <li><span class="step-number">01</span><div><h3>Find the right task</h3><p>Look at the repetitive, demanding work that slows your crew down.</p></div></li>
-          <li><span class="step-number">02</span><div><h3>Define what good looks like</h3><p>Set expectations for quality, safety, supervision, and fit with your workflow.</p></div></li>
-          <li><span class="step-number">03</span><div><h3>Develop, test, learn</h3><p>Build around those requirements and evaluate progress against the needs of the job.</p></div></li>
+      <div class="cell visits">
+        <h2>Visits</h2>
+        <ol>
+          <li><button type="button" data-visit="0" aria-pressed="false"><span>Tue Dec 1</span>Slab, outside walls, core</button></li>
+          <li><button type="button" data-visit="1" aria-pressed="false"><span>Fri Dec 4</span>Partitions framed</button></li>
+          <li><button type="button" data-visit="2" aria-pressed="false"><span>Tue Dec 8</span>Bathrooms framed</button></li>
+          <li><button type="button" data-visit="3" aria-pressed="true"><span>Fri Dec 11</span>Board delivered</button></li>
         </ol>
       </div>
+
+      <div class="cell layers">
+        <h2>Layers</h2>
+        <div role="group" aria-label="Layers of the floor">
+          <button type="button" data-layer="scan" aria-pressed="true">LiDAR scan</button>
+          <button type="button" data-layer="photos" aria-pressed="true">360° photos</button>
+          <button type="button" data-layer="plan" aria-pressed="true">Plan</button>
+          <button type="button" data-layer="issues" aria-pressed="true">Issues</button>
+        </div>
+      </div>
+
+      <div class="cell sheet-info">
+        <h2>Sheet</h2>
+        <p>A2.01, Level 2</p>
+        <p class="note">An example floor. The data is invented. Drag the floor to turn it.</p>
+      </div>
+
+      <div class="cell issues">
+        <h2>Issues on <span data-visit-date>Fri Dec 11</span></h2>
+        <div class="issue-list" role="tablist" aria-label="Issues" aria-orientation="vertical">
+          <button type="button" role="tab" id="issue-0" aria-controls="issue-panel" aria-selected="true" data-status="review">
+            <span class="mark">1</span><span class="issue-name">Partition is 12 in off the plan</span><span class="issue-status">Needs a field check</span>
+          </button>
+          <button type="button" role="tab" id="issue-1" aria-controls="issue-panel" aria-selected="false" tabindex="-1" data-status="review">
+            <span class="mark">2</span><span class="issue-name">Wall is not on the plan</span><span class="issue-status">Needs a field check</span>
+          </button>
+          <button type="button" role="tab" id="issue-2" aria-controls="issue-panel" aria-selected="false" tabindex="-1" data-status="unverified">
+            <span class="mark">3</span><span class="issue-name">Wall is hidden by stored board</span><span class="issue-status">Could not measure</span>
+          </button>
+          <button type="button" role="tab" id="issue-3" aria-controls="issue-panel" aria-selected="false" tabindex="-1" data-status="compared">
+            <span class="mark">4</span><span class="issue-name">Door opening agrees with the plan</span><span class="issue-status">Close to plan</span>
+          </button>
+        </div>
+        <p class="no-issues" hidden>No issues on this visit. The partitions are not built.</p>
+
+        <div class="issue-panel" id="issue-panel" role="tabpanel" aria-labelledby="issue-0" tabindex="0">
+          <dl>
+            <div><dt>Plan</dt><dd data-field="plan">The wall is on grid line E.</dd></div>
+            <div><dt>Scan</dt><dd data-field="scan">The wall is 12 in east of grid line E.</dd></div>
+            <div><dt>Specs</dt><dd data-field="manual">The tolerance is ±1/4 in. The wall is outside it.</dd></div>
+            <div><dt>Photo</dt><dd data-field="photo">Studs with no board. The fix is small today.</dd></div>
+            <div><dt>First seen</dt><dd data-field="seen">Fri Dec 4, when the wall went up.</dd></div>
+          </dl>
+          <button type="button" class="escalate" aria-expanded="false" aria-controls="issue-draft">Escalate</button>
+          <blockquote class="draft" id="issue-draft" hidden></blockquote>
+        </div>
+      </div>
     </section>
 
-    <section class="contact section" id="contact" aria-labelledby="contact-title">
-      <div class="section-label"><span class="index">04</span><span class="eyebrow">Let's get to work</span></div>
-      <div class="contact-layout"><div><h2 id="contact-title">What could your crew<br>do with an extra hand?</h2><p>Tell us what you're building, and where robotics could help.</p></div><a class="button button-dark" href="mailto:hello@shotwellrobotics.com?subject=Construction%20robotics">Talk to Shotwell <span class="icon arrow-up-right" aria-hidden="true"></span></a></div>
-      <a class="contact-email" href="mailto:hello@shotwellrobotics.com">hello@shotwellrobotics.com</a>
+    <section class="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title"><span>Photos show it.</span> <span>LiDAR measures it.</span> <span>Your plans and specs say what it should be.</span></h2>
+      <p>Shotwell puts the three together after each walk. Your team gets one answer, not three files to compare.</p>
+    </section>
+
+    <section class="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title">From a walk to a decision.</h2>
+      <ol>
+        <li>
+          <span class="bubble" aria-hidden="true">1</span>
+          <h3>Walk</h3>
+          <p>We walk the floor with a LiDAR scanner and a 360° camera. You choose how often.</p>
+        </li>
+        <li>
+          <span class="bubble" aria-hidden="true">2</span>
+          <h3>Check</h3>
+          <p>We line up each scan with your plans. Each tolerance comes from your specs.</p>
+        </li>
+        <li>
+          <span class="bubble" aria-hidden="true">3</span>
+          <h3>List</h3>
+          <p>Your team gets a short list: what is off the plan, what we could not measure, and what agrees.</p>
+        </li>
+        <li>
+          <span class="bubble" aria-hidden="true">4</span>
+          <h3>Decide</h3>
+          <p>Your team confirms, escalates, or snoozes each issue. Escalate writes a draft Observation or RFI.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="close" id="contact" aria-labelledby="close-title">
+      <h2 id="close-title">Start with one floor.</h2>
+      <div class="close-copy">
+        <p>Send us the plans and the specs for one floor. We walk it and send your team the list.</p>
+        <p class="note">Shotwell shows only what the scanner can see. It does not replace an inspection.</p>
+      </div>
+      <div class="close-actions">
+        <a class="button" href="mailto:hello@shotwellrobotics.com?subject=Site%20scan">Get your site scanned</a>
+        <a class="email" href="mailto:hello@shotwellrobotics.com">hello@shotwellrobotics.com</a>
+      </div>
     </section>
   </main>
+
   <footer class="site-footer">
-    <a class="brand" href="#" aria-label="Shotwell Robotics home"><img src="assets/shotwell-logo-horizontal-white.svg" width="152" height="48" alt="Shotwell"><span>Robotics</span></a>
-    <p>Robotics for the work ahead.</p>
-    <div class="footer-bottom"><span>&copy; <span id="year">2026</span> Shotwell Robotics</span><a href="https://shotwell.ai/">Shotwell AI <span class="icon arrow-up-right" aria-hidden="true"></span></a><a href="https://unsplash.com/photos/gROCANC38BU">Photography by Ben Koorengevel</a></div>
+    <span>&copy; <span id="year">2026</span> Shotwell Robotics</span>
+    <a href="mailto:hello@shotwellrobotics.com?subject=Drywall%20application%20robot">Also in development: a drywall application robot</a>
+    <span class="footer-links"><a href="privacy/">Privacy</a><a href="https://shotwell.ai/">Shotwell AI</a></span>
   </footer>
 </body>
 </html>

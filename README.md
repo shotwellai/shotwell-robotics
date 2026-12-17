@@ -1,12 +1,12 @@
 # Shotwell Robotics
 
-The company website for Shotwell's construction robotics work, with a dedicated product section for its drywall application robot and quality-check robot.
+The company website for Shotwell Robotics. The page presents the site QA/QC product for general contractors. It has one interactive drawing sheet, one statement about the three sources, four short steps, and a short call to action. The drywall application robot is one link in the footer.
 
 **Production:** https://shotwellrobotics.com
 
 ## Local preview
 
-This is a static HTML, CSS, and JavaScript site. No build step or package installation is required. Serve the directory over HTTP so the self-hosted Three.js modules load:
+This is a static HTML, CSS, and JavaScript site. No build step or package installation is required. Serve the directory over HTTP so the JavaScript modules load:
 
 ```sh
 python3 -m http.server 8766 --bind 127.0.0.1
@@ -16,15 +16,32 @@ Then visit http://localhost:8766.
 
 ## Editing
 
-- `index.html`: page content, navigation, metadata, and contact links.
-- `styles.css`: responsive layout and visual styles.
-- `script.js`: mobile navigation and footer year.
-- `robots.js`: procedural solid robot models, materials and lighting, responsive cameras, automatic rotation, and reduced-motion handling.
-- `assets/`: Shotwell branding, Lucide icons, and self-hosted Three.js modules.
+- `index.html`: page content, metadata, and contact links.
+- `styles.css`: responsive layout and visual styles. The page looks like a marked-up drawing on white paper: dark scan points, blue plan lines, and amber markup.
+- `scan.js`: the sheet. It builds an invented floor as a LiDAR point cloud and draws the plan, the photo route, and the issues on it. It also runs the visit buttons, the layer buttons, the issue list, and the draft.
+- `privacy/index.html`: the privacy notice. Keep it in step with the tracking that the page loads.
+- `assets/`: Shotwell branding, the typeface, and the link-preview image.
 
-The contact links open an email draft to `hello@shotwellrobotics.com`. There is no form backend, analytics, tracking, or collection of submissions on this site. Fonts load from Google Fonts. The page presents robotics as in development, without claims of deployed products or customer results. Renderings are conceptual hardware studies, not CAD models or final industrial designs; they imply no dimensions or performance specifications.
+The page does not load `robots.js`, `assets/vendor/three/`, or `assets/icons/`. They stay in the repository for a future page about the drywall robot.
 
-All robot visuals are solid 3D geometry with shaded materials and soft ground shadows. The two products share a wheeled base and telescoping mast; the drywall robot adds an articulated application arm, while the quality-check robot adds a camera and LiDAR. Product views rotate automatically through a full turn and support mouse-drag orbit, resuming rotation after dragging. One-finger touch gestures remain available for page scrolling. Automatic movement is disabled for reduced-motion preferences, and offscreen or hidden-page scenes are not rendered.
+The contact links open an email draft to `hello@shotwellrobotics.com`. There is no form backend and no collection of submissions on this site.
+
+### Tracking
+
+`index.html` loads the RB2B visitor identification script, with the same key as shotwell.ai. RB2B may identify US-based visitors and their business profiles. The script loads only when the hostname is `shotwellrobotics.com`, so a local preview sends nothing. The page loads nothing else from other sites. If you add or remove a tracking service, update `privacy/index.html` in the same commit.
+
+### Rules for the content
+
+- All data on the page is invented. The floor, the visits, and the issues use no project data. The Sheet cell has a note that says so. Keep this note.
+- Do not name a customer or quote a customer call without written permission.
+- Use the words of the product. The issue states are "Needs a field check", "Could not measure", and "Close to plan". The decisions are Confirm, Escalate, Snooze, and Not relevant. They come from `pilot/gc-issues.mjs` in `shotwellai/qc`.
+- Do not state a measurement accuracy. Do not claim an integration that the product does not have. Today, Escalate writes a draft Observation or RFI that the team sends through its own system.
+- The drywall robot is a concept in development. Do not state dimensions or performance for it.
+- Keep the page short. Add a section only when the sheet cannot show the point.
+
+### Motion
+
+The sheet plays one sequence: the scanner walks the floor, the plan appears, and the issues appear. Then the floor turns slowly, and the visitor can drag it. A visit button changes the floor and the issue list to that date. For visitors who ask for reduced motion, the sheet shows its last frame and does not move. The sheet does not draw while it is off screen or while the tab is hidden.
 
 ## Deployment
 
@@ -44,13 +61,13 @@ GitHub Pages provisions the HTTPS certificate and redirects `www` to the canonic
 
 ## Assets and attribution
 
-- Robot renderings: procedural geometry in `robots.js`; no robot photographs or external 3D assets.
-- Three.js 0.180.0: MIT license included in `assets/vendor/three/LICENSE`. The vendored files are `build/three.module.js`, `build/three.core.js`, and `examples/jsm/controls/OrbitControls.js` from the published npm package.
-- Construction photograph: [Ben Koorengevel on Unsplash](https://unsplash.com/photos/construction-of-several-high-rise-buildings-is-underway-gROCANC38BU), under the [Unsplash License](https://unsplash.com/license). The hero illustrates a construction environment, not a Shotwell deployment.
-- Shotwell logo and favicon: existing company brand assets from `shotwellai/website`.
-- Typefaces: Outfit and IBM Plex Mono via Google Fonts.
-- Interface icons: [Lucide](https://lucide.dev), with its ISC license included in `assets/icons/LICENSE`.
+- Floor: geometry made in `scan.js`. No scan data, photographs, or drawings from a project.
+- Not loaded by the page: the procedural robot model in `robots.js`, and Three.js 0.180.0 in `assets/vendor/three/` (MIT license included).
+- Shotwell logo and favicon: existing company brand assets from `shotwellai/website`. The favicon files are the same set that shotwell.ai uses.
+- Typeface: Archivo (variable width and weight), as the unmodified Latin WOFF2 subset from [Fontsource](https://fontsource.org/) (`@fontsource-variable/archivo` 5.3.1). It uses the SIL Open Font License 1.1. The license file is in `assets/fonts/`.
+- Link-preview image: `assets/og.png`, a 1200 × 630 capture of the headline and the sheet.
+- Not loaded by the page: the [Lucide](https://lucide.dev) icons in `assets/icons/` (ISC license included).
 
 ## Checks before publishing
 
-Check desktop and mobile layouts, navigation with keyboard and touch, contact links, image loading, and horizontal overflow. Verify both product WebGL views render, remain in frame throughout rotation, resume after dragging, and respect reduced-motion preferences. Confirm `https://shotwellrobotics.com` and `https://www.shotwellrobotics.com` resolve after any DNS changes.
+Check desktop and mobile layouts, keyboard and touch use, contact links, and horizontal overflow. Verify that the sheet plays its sequence and that each layer button hides and shows its layer. Verify that each visit button changes the floor and the issue list, that each issue shows its details, and that Escalate opens the draft. Verify the reduced-motion frame. Confirm `https://shotwellrobotics.com` and `https://www.shotwellrobotics.com` resolve after any DNS changes.
