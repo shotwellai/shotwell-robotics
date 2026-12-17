@@ -19,10 +19,12 @@ Then visit http://localhost:8766.
 - `index.html`: page content, metadata, and contact links.
 - `styles.css`: responsive layout and visual styles. The page looks like a marked-up drawing on white paper: dark scan points, blue plan lines, and amber markup.
 - `scan.js`: the sheet. It builds an invented floor as a LiDAR point cloud and draws the plan, the photo route, and the issues on it. It also runs the visit buttons, the layer buttons, the issue list, and the draft.
+- `floor-model.js`: the optional 3D view. Uses the same walls, openings, scan points, visits and findings as the drawing sheet. Loaded on first use.
+- `grid.js`: lights up the intro grid under a hovering pointer.
 - `privacy/index.html`: the privacy notice. Keep it in step with the tracking that the page loads.
 - `assets/`: Shotwell branding, the typeface, and the link-preview image.
 
-The page does not load `robots.js`, `assets/vendor/three/`, or `assets/icons/`. They stay in the repository for a future page about the drywall robot.
+The page does not load `robots.js` or `assets/icons/`. They stay in the repository for a future page about the drywall robot.
 
 The contact links open an email draft to `hello@shotwellrobotics.com`. There is no form backend and no collection of submissions on this site.
 
@@ -43,6 +45,8 @@ The contact links open an email draft to `hello@shotwellrobotics.com`. There is 
 
 The sheet plays one sequence: the scanner walks the floor, the plan appears, and the issues appear. Then the floor turns slowly, and the visitor can drag it. A visit button changes the floor and the issue list to that date. For visitors who ask for reduced motion, the sheet shows its last frame and does not move. The sheet does not draw while it is off screen or while the tab is hidden.
 
+The button at the lower left switches between the scan and a solid 3D model. The model renders on demand. Drag to rotate and use the lower-right controls to zoom toward the selected finding or reset the view. Switching back resumes the scan and preserves the sheet controls.
+
 ## Deployment
 
 GitHub Pages publishes the root of `main`. Push a commit to deploy; check the repository's Actions tab for the Pages build. `.nojekyll` disables Jekyll processing. `CNAME` sets the canonical domain to `shotwellrobotics.com`.
@@ -62,7 +66,8 @@ GitHub Pages provisions the HTTPS certificate and redirects `www` to the canonic
 ## Assets and attribution
 
 - Floor: geometry made in `scan.js`. No scan data, photographs, or drawings from a project.
-- Not loaded by the page: the procedural robot model in `robots.js`, and Three.js 0.180.0 in `assets/vendor/three/` (MIT license included).
+- 3D floor renderer: Three.js 0.180.0 in `assets/vendor/three/` (MIT license included).
+- Not loaded by the page: the procedural robot model in `robots.js`.
 - Shotwell logo and favicon: existing company brand assets from `shotwellai/website`. The favicon files are the same set that shotwell.ai uses.
 - Typeface: Archivo (variable width and weight), as the unmodified Latin WOFF2 subset from [Fontsource](https://fontsource.org/) (`@fontsource-variable/archivo` 5.3.1). It uses the SIL Open Font License 1.1. The license file is in `assets/fonts/`.
 - Link-preview image: `assets/og.png`, a 1200 × 630 capture of the headline and the sheet.

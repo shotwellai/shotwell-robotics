@@ -2,7 +2,7 @@
 // the issues, and four visits. All geometry is made here. Units are metres.
 // No project data is used.
 
-const canvas = document.querySelector('.floor canvas');
+const canvas = document.querySelector('.floor .scan');
 const ctx = canvas.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const css = getComputedStyle(document.documentElement);
@@ -24,6 +24,7 @@ const LAST_VISIT = 3;
 const ISSUES = [
   {
     status: 'review', from: 1, to: 3, at: [24.3, 4.2], cloud: [23.2, 1.2, 25.4, 7.2],
+    feature: 'Partition E', measure: '12 in off',
     plan: 'The wall is on grid line E.',
     scan: 'The wall is 12 in east of grid line E.',
     manual: 'The tolerance is ±1/4 in. The wall is outside it.',
@@ -33,6 +34,7 @@ const ISSUES = [
   },
   {
     status: 'review', from: 2, to: 3, at: [7.4, 17.3], cloud: [6.4, 14.1, 8.4, 20.5],
+    feature: 'Extra wall', measure: '17 ft 9 in',
     plan: 'No wall at this location.',
     scan: 'A wall 17 ft 9 in long, 4 ft 7 in east of grid line B.',
     manual: 'Asks for an RFI when the work and the drawings differ.',
@@ -42,6 +44,7 @@ const ISSUES = [
   },
   {
     status: 'unverified', from: 3, to: 3, at: [12, 4.3], cloud: [11.2, 2, 14.4, 6.6],
+    feature: 'Wall C', measure: '14 ft 5 in seen',
     plan: 'A wall 27 ft 7 in long on grid line C.',
     scan: '14 ft 5 in measured. Pallets hide the other part.',
     manual: 'No check is possible on the hidden part.',
@@ -51,6 +54,7 @@ const ISSUES = [
   },
   {
     status: 'compared', from: 1, to: 3, at: [3, 8.4], cloud: null,
+    feature: 'Opening', measure: '3 ft 1⅝ in',
     plan: 'A rough opening 3 ft 1 1/2 in wide.',
     scan: 'The opening is 3 ft 1 5/8 in wide.',
     manual: 'The tolerance is ±1/4 in. The opening is inside it.',
@@ -72,6 +76,7 @@ const random = () => {
 const points = [];    // x, y, z for each scan point
 const pointVisits = []; // for each point, one bit for each visit that shows it
 const planLines = []; // x1, y1, x2, y2 for each line of the drawing
+const walls = [], stacks = []; // same geometry and visit masks for the solid model
 
 const visitBits = ([from, to]) => { let bits = 0; for (let v = from; v <= to; v++) bits |= 1 << v; return bits; };
 function addPoint(x, y, z, bits) { points.push(x, y, z); pointVisits.push(bits); }
@@ -81,9 +86,10 @@ function addPoint(x, y, z, bits) { points.push(x, y, z); pointVisits.push(bits);
 // planOffset moves the line of the drawing away from the built wall.
 // hidden is a [from, to] part of the wall that the scanner did not see.
 // visits is the [first, last] visit that shows the wall.
-function wall(x1, y1, x2, y2, {doors = [], windows = [], scan = true, plan = true, planOffset = [0, 0], hidden = null, visits = [0, LAST_VISIT]} = {}) {
+function wall(x1, y1, x2, y2, {doors = [], windows = [], scan = true, plan = true, planOffset = [0, 0], hidden = null, visits = [0, LAST_VISIT], samplesOnly = false} = {}) {
   const length = Math.hypot(x2 - x1, y2 - y1);
   const ux = (x2 - x1) / length, uy = (y2 - y1) / length, bits = visitBits(visits);
+  if (!samplesOnly) walls.push({x1, y1, x2, length, doors, windows, bits, plan, planOffset});
   if (scan) {
     // Rows of points, like the sweep lines of a scanner.
     for (let z = .11; z < WALL_HEIGHT; z += .22) {
@@ -111,6 +117,7 @@ function wall(x1, y1, x2, y2, {doors = [], windows = [], scan = true, plan = tru
 // Points on the top and the sides of a stack of stored board.
 function stack(x1, y1, x2, y2, height, visits) {
   const bits = visitBits(visits);
+  stacks.push({x1, y1, x2, y2, height, bits});
   for (let i = 0; i < 260; i++) {
     const x = x1 + random() * (x2 - x1), y = y1 + random() * (y2 - y1), side = random();
     if (side < .4) addPoint(x, y, height, bits);
@@ -144,7 +151,7 @@ function buildFloor() {
   wall(24.3, 0, 24.3, 8.4, {planOffset: [-.3, 0], ...framed});
   // Issue 3: on the last visit, stored board hides a part of this wall.
   wall(12, 0, 12, 8.4, {hidden: [2.3, 6.3], ...framed});
-  wall(12, 2.3, 12, 6.3, {plan: false, visits: [1, 2]});
+  wall(12, 2.3, 12, 6.3, {plan: false, visits: [1, 2], samplesOnly: true});
   stack(12.5, 2.6, 13.9, 5.9, 1.5, [3, 3]);
 
   // Visit 3: a bathroom in each unit.
@@ -429,6 +436,11 @@ const START_VISIBLE = .35;
 let elapsed = 0, last = null, visible = false, frame = 0;
 function tick(now) {
   frame = 0;
+  if (modelActive) {
+    last = null;
+    model.render({visit, layers, selected});
+    return;
+  }
   if (last !== null) elapsed += Math.min(.1, (now - last) / 1000);
   if (reducedMotion.matches) elapsed = Math.max(elapsed, END);
   draw(elapsed);
@@ -438,8 +450,38 @@ function tick(now) {
 }
 const request = () => { if (!frame) frame = requestAnimationFrame(tick); };
 
-// The issue list and the panel for the selected issue.
-const tabs = [...document.querySelectorAll('.issue-list [role="tab"]')];
+// Keep the scan as the default. Load the model only on the first switch.
+const viewToggle = document.querySelector('.view-toggle');
+const modelContainer = document.querySelector('.model');
+let model, modelActive = false;
+
+viewToggle.addEventListener('click', async () => {
+  if (viewToggle.hasAttribute('aria-busy')) return;
+  if (!model) {
+    viewToggle.setAttribute('aria-busy', 'true');
+    try {
+      const {createModel} = await import('./floor-model.js');
+      model = createModel(modelContainer, {
+        size: FLOOR, height: WALL_HEIGHT, walls, stacks, points, pointVisits, planLines,
+        route: ROUTE, photoPins, issues: ISSUES
+      }, selectIssue, request);
+    } catch (error) {
+      console.error('Unable to open the 3D view', error);
+      viewToggle.querySelector('span').textContent = 'Retry 3D';
+      return;
+    } finally {
+      viewToggle.removeAttribute('aria-busy');
+    }
+  }
+  modelActive = !modelActive;
+  modelContainer.inert = !modelActive;
+  viewToggle.setAttribute('aria-pressed', String(modelActive));
+  viewToggle.querySelector('span').textContent = modelActive ? 'Scan view' : '3D view';
+  request();
+});
+
+// One shared detail panel follows the expanded finding in reading order.
+const issueButtons = [...document.querySelectorAll('.issue-list > button')];
 const panel = document.querySelector('#issue-panel');
 const escalate = panel.querySelector('.escalate');
 const draft = panel.querySelector('.draft');
@@ -453,19 +495,21 @@ function setDraft(open) {
 
 function selectIssue(index, focus = false) {
   selected = index;
-  tabs.forEach((tab, i) => {
-    tab.setAttribute('aria-selected', String(i === index));
-    tab.tabIndex = i === index ? 0 : -1;
-  });
+  issueButtons.forEach((button, i) => button.setAttribute('aria-expanded', String(i === index)));
+  setDraft(false);
   panel.hidden = index < 0;
   if (index >= 0) {
     const issue = ISSUES[index];
-    panel.setAttribute('aria-labelledby', tabs[index].id);
+    const button = issueButtons[index];
+    button.after(panel);
+    panel.setAttribute('aria-labelledby', button.id);
     for (const name of ['plan', 'scan', 'manual', 'photo', 'seen']) panel.querySelector(`[data-field="${name}"]`).textContent = issue[name];
     draft.textContent = issue.draft;
     escalate.hidden = !issue.draft;
-    setDraft(false);
-    if (focus) tabs[index].focus();
+    if (focus) {
+      button.focus({preventScroll: true});
+      button.scrollIntoView({block: 'nearest'});
+    }
   }
   request();
 }
@@ -475,18 +519,18 @@ function selectVisit(next) {
   visitButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.visit) === visit)));
   document.querySelector('[data-visit-date]').textContent = visitButtons[visit].querySelector('span').textContent;
   const open = ISSUES.map((issue, index) => shows(issue, visit) ? index : -1).filter(index => index >= 0);
-  tabs.forEach((tab, index) => { tab.hidden = !open.includes(index); });
+  issueButtons.forEach((button, index) => { button.hidden = !open.includes(index); });
   document.querySelector('.no-issues').hidden = open.length > 0;
   selectIssue(open.includes(selected) ? selected : open.length ? open[0] : -1);
 }
 
-tabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => selectIssue(index));
-  tab.addEventListener('keydown', event => {
+issueButtons.forEach((button, index) => {
+  button.addEventListener('click', () => selectIssue(index === selected ? -1 : index, true));
+  button.addEventListener('keydown', event => {
     const step = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1}[event.key];
     if (!step) return;
     event.preventDefault();
-    const open = tabs.map((t, i) => t.hidden ? -1 : i).filter(i => i >= 0);
+    const open = issueButtons.map((button, i) => button.hidden ? -1 : i).filter(i => i >= 0);
     selectIssue(open[(open.indexOf(index) + step + open.length) % open.length], true);
   });
 });
@@ -523,6 +567,7 @@ canvas.addEventListener('pointercancel', () => { dragFrom = null; });
 
 prepare();
 resize();
+viewToggle.hidden = false;
 selectVisit(LAST_VISIT);
 new ResizeObserver(() => { resize(); request(); }).observe(canvas);
 new IntersectionObserver(([entry]) => {

@@ -18,8 +18,9 @@
   <meta property="og:image" content="https://shotwellrobotics.com/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="scan.js"></script>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script type="module" src="grid.js"></script>
+  <script type="module" src="scan.js?v=3"></script>
   <!-- RB2B visitor identification, with the same key as shotwell.ai. It loads only on the live site. -->
   <script>if (/(^|\.)shotwellrobotics\.com$/.test(location.hostname)) !function(key) {if (window.reb2b) return;window.reb2b = {loaded: true};var s = document.createElement("script");s.async = true;s.src = "https://b2bjsstore.s3.us-west-2.amazonaws.com/b/" + key + "/" + key + ".js.gz";document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.getElementsByTagName("script")[0]);}("7N850HKY3RN1");</script>
 </head>
@@ -38,7 +39,27 @@
     </section>
 
     <section class="sheet" aria-label="Example floor">
-      <div class="floor"><canvas aria-hidden="true"></canvas></div>
+      <div class="floor">
+        <canvas class="scan" aria-hidden="true"></canvas>
+        <button type="button" class="view-toggle" aria-pressed="false" aria-controls="floor-model" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 12h18M7 8h.5m4 0h.5m4 0h.5M7 16h.5m4 0h.5m4 0h.5"/></svg>
+          <span>3D view</span>
+        </button>
+        <div class="model" id="floor-model" inert>
+          <div class="model-tools" role="group" aria-label="3D view controls">
+            <button type="button" data-camera="out" aria-label="Zoom out" title="Zoom out">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <button type="button" data-camera="reset" aria-label="Reset 3D view" title="Reset 3D view">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+            </button>
+            <button type="button" data-camera="in" aria-label="Zoom in" title="Zoom in">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div class="cell visits">
         <h2>Visits</h2>
@@ -68,33 +89,32 @@
 
       <div class="cell issues">
         <h2>Issues on <span data-visit-date>Fri Dec 11</span></h2>
-        <div class="issue-list" role="tablist" aria-label="Issues" aria-orientation="vertical">
-          <button type="button" role="tab" id="issue-0" aria-controls="issue-panel" aria-selected="true" data-status="review">
+        <div class="issue-list" role="group" aria-label="Issues">
+          <button type="button" id="issue-0" aria-controls="issue-panel" aria-expanded="true" data-status="review">
             <span class="mark">1</span><span class="issue-name">Partition is 12 in off the plan</span><span class="issue-status">Needs a field check</span>
           </button>
-          <button type="button" role="tab" id="issue-1" aria-controls="issue-panel" aria-selected="false" tabindex="-1" data-status="review">
+          <div class="issue-panel" id="issue-panel" role="region" aria-labelledby="issue-0">
+            <dl>
+              <div><dt>Plan</dt><dd data-field="plan">The wall is on grid line E.</dd></div>
+              <div><dt>Scan</dt><dd data-field="scan">The wall is 12 in east of grid line E.</dd></div>
+              <div><dt>Specs</dt><dd data-field="manual">The tolerance is ±1/4 in. The wall is outside it.</dd></div>
+              <div><dt>Photo</dt><dd data-field="photo">Studs with no board. The fix is small today.</dd></div>
+              <div><dt>First seen</dt><dd data-field="seen">Fri Dec 4, when the wall went up.</dd></div>
+            </dl>
+            <button type="button" class="escalate" aria-expanded="false" aria-controls="issue-draft">Escalate</button>
+            <blockquote class="draft" id="issue-draft" hidden></blockquote>
+          </div>
+          <button type="button" id="issue-1" aria-controls="issue-panel" aria-expanded="false" data-status="review">
             <span class="mark">2</span><span class="issue-name">Wall is not on the plan</span><span class="issue-status">Needs a field check</span>
           </button>
-          <button type="button" role="tab" id="issue-2" aria-controls="issue-panel" aria-selected="false" tabindex="-1" data-status="unverified">
+          <button type="button" id="issue-2" aria-controls="issue-panel" aria-expanded="false" data-status="unverified">
             <span class="mark">3</span><span class="issue-name">Wall is hidden by stored board</span><span class="issue-status">Could not measure</span>
           </button>
-          <button type="button" role="tab" id="issue-3" aria-controls="issue-panel" aria-selected="false" tabindex="-1" data-status="compared">
+          <button type="button" id="issue-3" aria-controls="issue-panel" aria-expanded="false" data-status="compared">
             <span class="mark">4</span><span class="issue-name">Door opening agrees with the plan</span><span class="issue-status">Close to plan</span>
           </button>
         </div>
         <p class="no-issues" hidden>No issues on this visit. The partitions are not built.</p>
-
-        <div class="issue-panel" id="issue-panel" role="tabpanel" aria-labelledby="issue-0" tabindex="0">
-          <dl>
-            <div><dt>Plan</dt><dd data-field="plan">The wall is on grid line E.</dd></div>
-            <div><dt>Scan</dt><dd data-field="scan">The wall is 12 in east of grid line E.</dd></div>
-            <div><dt>Specs</dt><dd data-field="manual">The tolerance is ±1/4 in. The wall is outside it.</dd></div>
-            <div><dt>Photo</dt><dd data-field="photo">Studs with no board. The fix is small today.</dd></div>
-            <div><dt>First seen</dt><dd data-field="seen">Fri Dec 4, when the wall went up.</dd></div>
-          </dl>
-          <button type="button" class="escalate" aria-expanded="false" aria-controls="issue-draft">Escalate</button>
-          <blockquote class="draft" id="issue-draft" hidden></blockquote>
-        </div>
       </div>
     </section>
 
@@ -132,8 +152,7 @@
     <section class="close" id="contact" aria-labelledby="close-title">
       <h2 id="close-title">Start with one floor.</h2>
       <div class="close-copy">
-        <p>Send us the plans and the specs for one floor. We walk it and send your team the list.</p>
-        <p class="note">Shotwell shows only what the scanner can see. It does not replace an inspection.</p>
+        <p>Send us the plans and specs for one floor. We walk it and send your team our findings.</p>
       </div>
       <div class="close-actions">
         <a class="button" href="mailto:hello@shotwellrobotics.com?subject=Site%20scan">Get your site scanned</a>
