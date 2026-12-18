@@ -1,6 +1,7 @@
 // The sheet: an invented floor as a LiDAR point cloud, with the plan, the photo route,
 // the issues, and four visits. All geometry is made here. Units are metres.
 // No project data is used.
+import {createFloorPlan} from './floor-plan.js';
 
 const canvas = document.querySelector('.floor .scan');
 const ctx = canvas.getContext('2d');
@@ -170,24 +171,26 @@ function buildFloor() {
 
 // The route of the person who carries the scanner.
 const ROUTE = [[1, 10], [7.5, 10], [7.5, 16.5], [7.5, 10], [15, 10], [15, 4.4], [15, 10], [27, 10], [27, 4.4], [27, 10], [35, 10]];
-// The grid lines of the drawing: letters along the long side, numbers along the short side.
-// Letters only. Number bubbles look like the issue marks.
+// The lettered grid is shared by the printed plan and the scan overlay.
 const GRID_LETTERS = [0, 6, 12, 18, 24, 30, 36];
 
-// Trace the footprint, build the scan from the slab up, then tilt into plan view.
-// All times are in seconds.
-const PLAN_IN = [0, 1.1], WALK = [.4, 3.9], BUILD = [.45, 3.65], TILT = [2.7, 4.65];
+// Start moving on the first frame. The scan rises through the fading ink
+// as the camera sweeps down and back up to the inspection angle.
+const TIP = [0, 2.3], TURN = [.18, 2.75], NOTES = [.18, .96], WALLS = [.48, 1.42];
+const WALK = [.78, 3.88], BUILD = [.7, 3.68], TILT = [2.05, 4.3];
 const ROW_RISE = .34, STAGGER = .65;
-const ISSUE_AT = [4.6, 4.9, 5.2, 5.5], MARK_RISE = .3;
+const ISSUE_AT = [4, 4.26, 4.52, 4.78], MARK_RISE = .32;
 const END = ISSUE_AT[ISSUE_AT.length - 1] + MARK_RISE;
 
 let routeSamples = [];  // x, y, time
 let photoPins = [];     // x, y, time
 let revealAt;           // the time at which each point comes into view
 let buckets;            // point indexes, grouped by height for shading
+let drawPlan;
 
 function prepare() {
   buildFloor();
+  drawPlan = createFloorPlan(ctx, {size: FLOOR, walls, grid: GRID_LETTERS});
 
   let total = 0;
   const legs = ROUTE.slice(1).map((end, i) => {
@@ -228,15 +231,13 @@ const layers = {scan: true, photos: true, plan: true, issues: true};
 let visit = LAST_VISIT, previousVisit = LAST_VISIT, visitChangedAt = -10;
 let selected = 0;
 let width = 0, height = 0, dpr = 1, scale = 1, centre = [0, 0];
-let yaw = 0, pitch = 0, dragYaw = 0, shrink = 1;
+let yaw = 0, pitch = 0, dragYaw = 0, shrink = 1, perspective = 0;
 let tags = []; // the place of each issue mark on the screen, for clicks
 
 function resize() {
   dpr = Math.min(2, devicePixelRatio || 1);
   width = canvas.clientWidth; height = canvas.clientHeight;
   canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
-  scale = Math.min(width * .95 / 45, (height - 16) / 28);
-  centre = [width * .5 + scale * .4, height * .5 - scale * .7];
 }
 
 // From a place on the floor to a place on the screen.
@@ -245,12 +246,15 @@ function project(x, y, z) {
   const cos = Math.cos(yaw), sin = Math.sin(yaw);
   const rx = dx * cos - dy * sin, ry = dx * sin + dy * cos;
   const depth = ry * Math.cos(pitch) - z * Math.sin(pitch);
-  const zoom = scale * shrink / (1 + depth * .009);
+  const zoom = scale * shrink / (1 + depth * perspective);
   return [centre[0] + rx * zoom, centre[1] - (ry * Math.sin(pitch) + (z - 1.2) * Math.cos(pitch)) * zoom];
 }
 
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3);
-const span = (time, [from, to]) => (time - from) / (to - from);
+function smooth(time, [from, to]) {
+  const t = Math.max(0, Math.min(1, (time - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+}
 const shows = (issue, v) => v >= issue.from && v <= issue.to;
 
 // A revision cloud: the scalloped outline that marks a change on a drawing.
@@ -278,9 +282,10 @@ function drawScan(time, size) {
   const fade = reducedMotion.matches ? 1 : Math.min(1, (time - visitChangedAt) / .45);
   const now = 1 << visit, before = 1 << previousVisit;
   const building = time < BUILD[1];
+  const slab = smooth(time, WALLS);
   ctx.fillStyle = POINT;
   buckets.forEach((bucket, shade) => {
-    const base = BUCKET_ALPHA[shade];
+    const base = BUCKET_ALPHA[shade] * (shade === 0 ? slab : 1);
     ctx.globalAlpha = base;
     for (const i of bucket) {
       if (building && time < revealAt[i]) continue;
@@ -310,11 +315,18 @@ function drawScan(time, size) {
 }
 
 function draw(time) {
-  // Keep the view low while the walls grow, then ease into the inspection angle.
-  const tilt = Math.max(0, Math.min(1, span(time, TILT)));
-  const overhead = tilt * tilt * (3 - 2 * tilt);
-  pitch = .42 + .48 * overhead;
-  yaw = -.24 + dragYaw + (reducedMotion.matches ? 0 : .05 * Math.sin(time / 7));
+  const tip = smooth(time, TIP), overhead = smooth(time, TILT);
+  const ink = 1 - smooth(time, WALLS);
+  // Allow for dimension strings on all four sides and the view button below.
+  const paperScale = Math.min((width - 10) / 44, (height - 42) / 26.5);
+  const scanScale = Math.min(width * .95 / 45, (height - 16) / 28);
+  // A gentle push in makes motion visible even while the view is nearly flat.
+  const approach = .925 + .075 * ease(time / 1.9);
+  scale = paperScale * approach * (1 - tip) + scanScale * tip;
+  centre = [width * .5 + scale * .4 * tip, height * .5 + (scale * .4 - 17) * (1 - tip) - scale * .7 * tip];
+  pitch = Math.PI / 2 * (1 - tip) + .55 * tip + .35 * overhead;
+  yaw = (-.24 + (reducedMotion.matches ? 0 : .05 * Math.sin(time / 7))) * smooth(time, TURN) + dragYaw;
+  perspective = .009 * smooth(time, [WALLS[1], TIP[1]]);
   // A turned floor is wider and taller on the screen. Make it smaller so that it stays in view.
   shrink = dragYaw < 0 ? 1 + .56 * dragYaw : 1 - .3 * dragYaw;
   const small = width < 560;
@@ -322,19 +334,26 @@ function draw(time) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
-  if (layers.scan) drawScan(time, small ? 1.1 : 1.4);
+  if (ink > 0 && layers.plan) {
+    // Until the fine ink is gone the projection is orthographic, so the full
+    // drawing can use the projected origin and axes as its canvas transform.
+    const [x, y] = project(0, 0, 0), [xx, xy] = project(1, 0, 0), [yx, yy] = project(0, 1, 0);
+    ctx.save();
+    ctx.transform(xx - x, xy - y, yx - x, yy - y, x, y);
+    drawPlan(paperScale, 1 - smooth(time, NOTES), ink);
+    ctx.restore();
+  }
 
-  if (layers.plan) {
-    const shown = ease(span(time, PLAN_IN)), progress = shown * planLines.length / 4;
+  if (ink < 1 && layers.scan) drawScan(time, small ? 1.1 : 1.4);
+
+  if (ink < 1 && layers.plan) {
     ctx.strokeStyle = PLAN;
-    ctx.globalAlpha = .5 + .5 * overhead;
+    ctx.globalAlpha = (1 - ink) * (.75 + .25 * overhead);
     ctx.lineWidth = small ? 1 : 1.3;
     ctx.beginPath();
-    for (let i = 0; i < progress; i++) {
-      const part = Math.min(1, progress - i);
-      const x1 = planLines[4 * i], y1 = planLines[4 * i + 1];
-      const [ax, ay] = project(x1, y1, 0);
-      const [bx, by] = project(x1 + (planLines[4 * i + 2] - x1) * part, y1 + (planLines[4 * i + 3] - y1) * part, 0);
+    for (let i = 0; i < planLines.length; i += 4) {
+      const [ax, ay] = project(planLines[i], planLines[i + 1], 0);
+      const [bx, by] = project(planLines[i + 2], planLines[i + 3], 0);
       ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
     }
     ctx.stroke();
@@ -370,11 +389,20 @@ function draw(time) {
     ctx.setLineDash([3, 4]);
     ctx.beginPath();
     let walker = null;
-    for (const [x, y, at] of routeSamples) {
-      if (at > time) break;
+    for (const sample of routeSamples) {
+      const [x, y, at] = sample;
+      if (at > time) {
+        // Interpolate between samples so the line and marker travel together.
+        if (walker) {
+          const f = (time - walker[2]) / (at - walker[2]);
+          walker = [walker[0] + f * (x - walker[0]), walker[1] + f * (y - walker[1])];
+          ctx.lineTo(...project(walker[0], walker[1], .02));
+        }
+        break;
+      }
       const [px, py] = project(x, y, .02);
       walker ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-      walker = [x, y];
+      walker = sample;
     }
     ctx.stroke();
     ctx.setLineDash([]);
@@ -384,13 +412,16 @@ function draw(time) {
     for (const [x, y, at] of photoPins) {
       if (at > time) continue;
       const [px, py] = project(x, y, .02);
+      ctx.globalAlpha = ease((time - at) / .16);
       ctx.beginPath(); ctx.arc(px, py, small ? 2.6 : 3.4, 0, 7); ctx.fill(); ctx.stroke();
     }
     if (walker && time < WALK[1] + .3) {
       const [px, py] = project(walker[0], walker[1], 1.5);
+      ctx.globalAlpha = ease((time - WALK[0]) / .18) * (1 - smooth(time, [WALK[1], WALK[1] + .3]));
       ctx.fillStyle = MARKUP;
       ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.fill();
     }
+    ctx.globalAlpha = 1;
   }
 
   tags = [];
@@ -431,8 +462,8 @@ function draw(time) {
   });
 }
 
-// Wait until enough of the canvas is in view to see the slab before starting.
-const START_VISIBLE = .35;
+// Keep the complete drawing on screen until enough of the sheet is visible.
+const START_VISIBLE = .2;
 let elapsed = 0, last = null, visible = false, frame = 0;
 function tick(now) {
   frame = 0;
@@ -448,7 +479,16 @@ function tick(now) {
   last = running ? now : null;
   if (running) frame = requestAnimationFrame(tick);
 }
-const request = () => { if (!frame) frame = requestAnimationFrame(tick); };
+function request() {
+  if (!frame) frame = requestAnimationFrame(tick);
+}
+
+// A visitor using the sheet can go straight to the interactive scan.
+function finishIntro() {
+  if (elapsed >= END) return;
+  elapsed = END;
+  request();
+}
 
 // Keep the scan as the default. Load the model only on the first switch.
 const viewToggle = document.querySelector('.view-toggle');
@@ -473,6 +513,7 @@ viewToggle.addEventListener('click', async () => {
       viewToggle.removeAttribute('aria-busy');
     }
   }
+  finishIntro();
   modelActive = !modelActive;
   modelContainer.inert = !modelActive;
   viewToggle.setAttribute('aria-pressed', String(modelActive));
@@ -494,6 +535,7 @@ function setDraft(open) {
 }
 
 function selectIssue(index, focus = false) {
+  if (focus) finishIntro();
   selected = index;
   issueButtons.forEach((button, i) => button.setAttribute('aria-expanded', String(i === index)));
   setDraft(false);
@@ -534,10 +576,17 @@ issueButtons.forEach((button, index) => {
     selectIssue(open[(open.indexOf(index) + step + open.length) % open.length], true);
   });
 });
-escalate.addEventListener('click', () => setDraft(escalate.getAttribute('aria-expanded') !== 'true'));
-visitButtons.forEach(button => button.addEventListener('click', () => selectVisit(Number(button.dataset.visit))));
+escalate.addEventListener('click', () => {
+  finishIntro();
+  setDraft(escalate.getAttribute('aria-expanded') !== 'true');
+});
+visitButtons.forEach(button => button.addEventListener('click', () => {
+  finishIntro();
+  selectVisit(Number(button.dataset.visit));
+}));
 
 document.querySelectorAll('.layers button').forEach(button => button.addEventListener('click', () => {
+  finishIntro();
   const on = button.getAttribute('aria-pressed') !== 'true';
   button.setAttribute('aria-pressed', String(on));
   layers[button.dataset.layer] = on;
@@ -552,6 +601,10 @@ canvas.addEventListener('pointerdown', event => {
 });
 canvas.addEventListener('pointermove', event => {
   if (!dragFrom) return;
+  if (elapsed < END) {
+    if (Math.abs(event.clientX - dragFrom[0]) < 5) return;
+    finishIntro();
+  }
   dragYaw = Math.max(-.5, Math.min(.8, dragFrom[1] + (event.clientX - dragFrom[0]) * .005));
   request();
 });

@@ -19,6 +19,7 @@ Then visit http://localhost:8766.
 - `index.html`: page content, metadata, and contact links.
 - `styles.css`: responsive layout and visual styles. The page looks like a marked-up drawing on white paper: dark scan points, blue plan lines, and amber markup.
 - `scan.js`: the sheet. It builds an invented floor as a LiDAR point cloud and draws the plan, the photo route, and the issues on it. It also runs the visit buttons, the layer buttons, the issue list, and the draft.
+- `floor-plan.js` draws the opening architectural plan using the same floor dimensions, planned walls, doors, windows and grid as the scan. Unit numbers and fixture symbols are illustrative.
 - `floor-model.js`: the optional 3D view. Uses the same walls, openings, scan points, visits and findings as the drawing sheet. Loaded on first use.
 - `grid.js`: lights up the intro grid under a hovering pointer.
 - `privacy/index.html`: the privacy notice. Keep it in step with the tracking that the page loads.
@@ -43,7 +44,7 @@ The contact links open an email draft to `hello@shotwellrobotics.com`. There is 
 
 ### Motion
 
-The sheet plays one sequence: the scanner walks the floor, the plan appears, and the issues appear. Then the floor turns slowly, and the visitor can drag it. A visit button changes the floor and the issue list to that date. For visitors who ask for reduced motion, the sheet shows its last frame and does not move. The sheet does not draw while it is off screen or while the tab is hidden.
+The sheet opens directly above the Level 2 plan. The camera moves in immediately and tilts as the dimensions and labels fade. The scan rises through the remaining linework while the photo route traces the walk. The findings appear as the camera settles into a slow turn. Dragging the floor or using the sheet controls skips the rest of the opening. A visit button changes the floor and the issue list to that date. With reduced motion, the sheet opens directly on the completed scan. The animation pauses off screen and while the tab is hidden.
 
 The button at the lower left switches between the scan and a solid 3D model. The model renders on demand. Drag to rotate and use the lower-right controls to zoom toward the selected finding or reset the view. Switching back resumes the scan and preserves the sheet controls.
 
