@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://shotwellrobotics.com/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
   <script type="module" src="grid.js"></script>
   <script type="module" src="scan.js?v=6"></script>
   <!-- RB2B visitor identification, with the same key as shotwell.ai. It loads only on the live site. -->
@@ -176,6 +176,30 @@
           <h2>Draft an RFI</h2>
         </li>
       </ol>
+    </section>
+
+    <section class="comparison" id="wall-comparison" aria-labelledby="comparison-title">
+      <div class="comparison-copy">
+        <p class="location"><span class="mark">1</span> Level 2 · Grid E</p>
+        <h2 id="comparison-title">One foot off plan.</h2>
+        <p>Catch a misplaced wall before the drywall goes up.</p>
+        <div class="wall-views" role="radiogroup" aria-label="Compare wall positions">
+          <label><input type="radio" name="wall" value="plan">As planned</label>
+          <label><input type="radio" name="wall" value="built" checked>As built</label>
+        </div>
+      </div>
+      <svg class="partition" viewBox="0 0 800 400" role="img" aria-label="In this example, the planned partition follows grid E. The framing stands 12 inches east of it.">
+        <image href="assets/partition.svg" width="800" height="400"/>
+        <use class="offset" href="assets/partition.svg#reference"/>
+        <g class="framing">
+          <use href="assets/partition.svg#studs"/>
+        </g>
+        <g class="offset">
+          <use href="assets/partition.svg#dimension"/>
+          <text x="99" y="54" text-anchor="middle">12″</text>
+        </g>
+        <text x="66" y="356" text-anchor="middle" dy=".34em">E</text>
+      </svg>
     </section>
 
     <section class="close" id="contact" aria-labelledby="close-title">

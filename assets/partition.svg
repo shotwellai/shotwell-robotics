@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">
+  <!-- Detail of the partition at grid E, looking down on the corridor.
+       A foot projects to (24, 7.5) east, (24, -7.5) north and (0, -24) up. -->
+  <defs>
+    <pattern id="tiles" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 48V0H48" fill="none" stroke="#bfd1f6" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="hatching" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M-1 1 1 -1M0 6 6 0M5 7 7 5" stroke="#698ad1" stroke-width="1.2"/>
+    </pattern>
+    <linearGradient id="gypsum" x2="0" y2="1">
+      <stop stop-color="#f8fbff"/><stop offset="1" stop-color="#dbe7ff"/>
+    </linearGradient>
+    <radialGradient id="fade">
+      <stop offset=".6" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="slab">
+      <ellipse cx="400" cy="282" rx="400" ry="118" fill="url(#fade)"/>
+    </mask>
+    <path id="seam" d="M0 1v214m5-208v1m0 24v1m0 24v1m0 24v1m0 24v1m0 24v1m0 24v1m0 24v1m0 24v1"/>
+    <path id="slot" d="M-2-3a2 2 0 0 1 4 0v6a2 2 0 0 1-4 0z"/>
+    <g id="stud" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round">
+      <path d="M-5 0h3v207h-3zM5 6.25h3v207H5z" fill="white"/>
+      <path d="M-5 0 5 6.25v207L-5 207z" fill="white"/>
+      <path d="M-5 0 5 6.25v207L-5 207z" fill="currentColor" fill-opacity=".13"/>
+      <path d="M-3.5 7v194M6.5 9v201" stroke-width=".6" opacity=".6"/>
+      <g fill="currentColor" stroke="none" transform="matrix(1 .625 0 1 0 3)">
+        <use href="#slot" y="44"/><use href="#slot" y="92"/><use href="#slot" y="140"/><use href="#slot" y="188"/>
+      </g>
+      <path d="M6.5 16v1m0 174v1" stroke-width="1.8"/>
+    </g>
+    <g id="track" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M-5 -3.125h288l10 6.25H5zM-5 -3.125 5 3.125v5L-5 1.875z" fill="white"/>
+      <path d="M5 3.125h288v5H5z" fill="white"/>
+      <path d="M5 3.125h288v5H5z" fill="currentColor" fill-opacity=".5"/>
+      <path d="M0 0h288" stroke-dasharray="3 29" stroke-width="1.6"/>
+    </g>
+
+    <!-- The planned wall remains visible as dashed blue linework behind the framing. -->
+    <g id="reference" transform="matrix(1 -.3125 0 1 154 112)" stroke="#1b49c4" stroke-width="1.8" stroke-dasharray="7 4">
+      <path d="M0 0h288v216H0z" fill="#326bff" fill-opacity=".055"/>
+      <path d="M-5 -3.125h288M-5 -3.125v216M5 3.125v216" stroke-width=".85" fill="none"/>
+    </g>
+
+    <g id="studs" transform="matrix(1 -.3125 0 1 154 112)">
+      <path d="M0 216h288l54 34H54z" fill="#3767c0" opacity=".07"/>
+      <path d="M0 216l52 33m-20-33 52 33m-20-33 52 33m-20-33 52 33m-20-33 52 33m-20-33 52 33m-20-33 52 33m-20-33 52 33m-20-33 52 33"
+            fill="none" stroke="#32528c" stroke-width="5" opacity=".11"/>
+      <path d="M-5 213h288l25 16H20Z" fill="#244989" opacity=".12"/>
+      <use href="#track" y="211"/>
+      <g transform="translate(0 .875)">
+        <use href="#stud" x="285"/><use href="#stud" x="253"/><use href="#stud" x="221"/>
+        <use href="#stud" x="189"/><use href="#stud" x="157"/><use href="#stud" x="125"/>
+        <use href="#stud" x="93"/><use href="#stud" x="61"/><use href="#stud" x="29"/>
+        <use href="#stud"/>
+      </g>
+      <use href="#track"/>
+    </g>
+    <g id="dimension" stroke="#10234a" fill="none" stroke-width="1.6">
+      <path d="M154 65v41m24-33.5v41M66 64h60l64 20"/>
+      <path d="M150 78.75l8-12m16 19.5 8-12" stroke-width="2.6"/>
+    </g>
+  </defs>
+
+  <!-- The room is the static image. The page positions the framing and dimension separately. -->
+  <g id="room" fill="none" stroke-linejoin="round">
+    <!-- Slab grid, wall outlines and door swing -->
+    <g mask="url(#slab)">
+      <g transform="matrix(1 .3125 -1 .3125 410 228)">
+        <path d="M-192-192H576V576H-192Z" fill="url(#tiles)"/>
+        <g stroke="#6186d5" stroke-width="1.6">
+          <path d="M-160 0H128V-10H-160ZM202 0H390V-10H202ZM-52 0V288H32M202 0V74A74 74 0 0 1 128 0"/>
+          <path d="M-60 0V296H32M56 288h320M56 296h320"/>
+        </g>
+        <path d="M-52 4H128V-6H-52ZM202 4h200V-6H202Z" fill="#4168ac" opacity=".18"/>
+        <path d="M32 -50V430" stroke="#214abe" stroke-dasharray="18 6 3 6" stroke-width="2"/>
+      </g>
+    </g>
+    <!-- Return wall, with a rough opening and a cut edge -->
+    <g transform="matrix(1 .3125 0 1 410 12)" stroke="#203f7f" stroke-width="1.45">
+      <path d="M0 0h296v216h-94V48h-74v168H0Z" fill="url(#gypsum)"/>
+      <path d="M0 0l10-6.25h296L296 0z" fill="white"/>
+      <path d="M296 0l10-6.25v216L296 216zM128 48h10v161.75L128 216z" fill="#bdd1f7"/>
+      <path d="M296 0l10-6.25v216L296 216z" stroke="none" fill="url(#hatching)"/>
+      <g stroke="#7799d8" stroke-width="1">
+        <use href="#seam" x="96"/><use href="#seam" x="224"/>
+        <path d="M3 3h290M1 212h126m76 0h92M124 215V38h82v177M3 5v206M292 5v206"/>
+        <path d="M0 120h123m84 0h88" stroke-dasharray="3 3"/>
+      </g>
+      <path d="M0 215V5M295 215V0" stroke-width="2"/>
+      <path d="M68 162h9v14h-9z" fill="#fff"/>
+      <path d="M71 166h3m-3 6h3" stroke-width="2"/>
+    </g>
+    <!-- Grid bubble -->
+    <path d="M74 353 203 312.7" stroke="#1b49c4" stroke-width="1.4" stroke-dasharray="18 4 3 4"/>
+    <circle cx="66" cy="356" r="18" stroke="#1b49c4" stroke-width="1.6" fill="white"/>
+  </g>
+</svg>

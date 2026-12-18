@@ -95,9 +95,9 @@ main > section::before, .page::before, .site-footer::before {
 }
 
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--inset); }
-.brand { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
-.brand img { width: 132px; height: 42px; object-fit: contain; }
-.brand span { padding-left: 14px; border-left: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.brand { display: inline-flex; align-items: center; gap: 14px; min-width: 0; text-decoration: none; }
+.brand img { width: 172px; height: 42px; min-width: 0; object-fit: contain; }
+.brand span { padding-left: 14px; border-left: 1px solid var(--line); font-size: 17px; font-weight: 500; color: var(--muted); }
 
 .intro, .steps, .close, .page { padding: var(--section-space) var(--inset); }
 .intro, .close { background: linear-gradient(98deg, #fff 42%, transparent), var(--grid), #f6f9ff; }
@@ -381,10 +381,45 @@ h1 span { display: block; }
   transform: translate(-100%, -45%) rotate(45deg);
 }
 
+/* Close-up of finding 1. One foot east projects to 24 units across and 7.5 down. */
+.comparison {
+  display: grid;
+  grid-template-columns: 56% 1fr;
+  align-items: center;
+  gap: var(--inset);
+  padding: var(--section-space) var(--inset) var(--section-space) 0;
+}
+.comparison-copy { grid-column: 2; }
+.location { display: flex; gap: 10px; align-items: center; font-size: 15px; font-weight: 600; }
+.location .mark { background: var(--markup); }
+.comparison h2 { margin-top: 16px; }
+.comparison h2 + p { text-wrap: balance; }
+.wall-views {
+  display: inline-flex;
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.wall-views label { position: relative; padding: 10px 20px; cursor: pointer; }
+.wall-views label:first-child { border-radius: 3px 0 0 3px; }
+.wall-views label:last-child { border-radius: 0 3px 3px 0; }
+.wall-views input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.wall-views label:hover { background: #f4f8ff; }
+.wall-views label:has(:checked) { color: var(--paper); background: var(--blue); }
+.wall-views label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+.partition { grid-area: 1 / 1; width: 100%; color: var(--blue); font-size: 20px; font-weight: 700; fill: currentColor; }
+.partition .framing { color: #b86500; transform: translate(24px, 7.5px); transition: transform .55s ease-in-out, color .4s; }
+.partition .offset { transition: opacity .25s .25s; }
+.partition .offset text { font-size: 26px; fill: var(--ink); }
+.comparison:has([value="plan"]:checked) .framing { color: var(--blue); transform: translate(0, 0); }
+.comparison:has([value="plan"]:checked) .offset { opacity: 0; transition-delay: 0s; }
+
 /* Close */
 .close { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-.close h2 { font-size: clamp(30px, 3.35vw, 54px); font-weight: 800; font-stretch: 108%; line-height: 1.06; letter-spacing: -.02em; }
-.close p { font-size: clamp(17px, 1.35vw, 20px); margin-top: 9px; }
+.comparison h2, .close h2 { font-size: clamp(30px, 3.35vw, 54px); font-weight: 800; font-stretch: 108%; line-height: 1.06; letter-spacing: -.02em; }
+.comparison h2 + p, .close p { font-size: clamp(17px, 1.35vw, 20px); margin-top: 9px; }
 .close-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .button { display: inline-flex; align-items: center; gap: 20px; padding: 15px 24px; background: var(--blue); color: var(--paper); font-weight: 700; text-decoration: none; }
 .site-header .button { font-size: 15px; padding: 10px 17px; }
@@ -415,6 +450,12 @@ h1 span { display: block; }
   .page h1 { font-size: 80px; }
 }
 
+/* On tall displays let the floor and the framing detail use more of the sheet. */
+@media (min-width: 1050px) and (min-height: 1400px) {
+  .sheet { min-height: 42svh; }
+  .comparison { min-height: 29svh; }
+}
+
 @media (max-width: 1049px) {
   .sheet {
     grid-template-columns: minmax(0, 1fr);
@@ -429,6 +470,8 @@ h1 span { display: block; }
   .draft { grid-column: 1 / -1; }
   .steps li:not(:last-child)::before { width: 30%; left: 85%; }
   .steps li:not(:last-child)::after { left: 115%; }
+  .partition { font-size: 26px; }
+  .partition .offset text { font-size: 31px; }
 }
 @media (max-width: 719px) {
   /* The edge of the sheet doubles as the dimension line on phones. */
@@ -437,11 +480,11 @@ h1 span { display: block; }
   main::after { display: none; }
   h1 { font-size: 7.7vw; font-stretch: 100%; }
   .intro h1 { font-size: 6.5vw; }
-  .close h2 { font-size: 9.2vw; font-stretch: 100%; }
+  .comparison h2, .close h2 { font-size: 9.2vw; font-stretch: 100%; }
   h1 span { text-wrap: balance; }
-  .brand img { width: 108px; height: 34px; }
-  .brand { gap: 10px; }
-  .brand span { padding-left: 10px; font-size: 14px; }
+  .brand img { width: 148px; height: 36px; }
+  .brand { gap: 8px; }
+  .brand span { padding-left: 8px; font-size: 14px; }
   .button { font-size: clamp(14px, 3.8vw, 17px); padding: 13px 14px; gap: 10px; }
   .button::after { width: 11px; height: 11px; }
   .site-header { gap: 8px; }
@@ -452,6 +495,13 @@ h1 span { display: block; }
   .layers { width: 100%; }
   .layers button { flex: 1 0 auto; font-size: 13px; gap: 5px; padding-inline: 3px; }
   .issue-panel { display: block; }
+  .comparison { grid-template-columns: 1fr; padding-right: 0; }
+  .comparison-copy { grid-column: 1; padding-inline: var(--inset); }
+  .comparison h2 { margin-top: 10px; }
+  .location { font-size: 14px; }
+  .wall-views { margin-top: 15px; font-size: 14px; }
+  .partition { grid-area: 2 / 1; }
+  .partition .offset text { font-size: clamp(26px, 48px - 3.2vw, 36px); }
   .close { display: grid; grid-template-columns: 1fr; }
   .close-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
   .steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -459,11 +509,13 @@ h1 span { display: block; }
   .steps h2 { font-size: clamp(14px, 3.85vw, 17px); }
   .steps svg { width: clamp(88px, 25vw, 114px); margin-bottom: 7px; }
 }
+@media (max-width: 419px) {
+  .site-header .button { padding-inline: 10px; gap: 6px; }
+}
 @media (max-width: 389px) {
   .site-header:has(.button) .brand span { display: none; }
 }
 @media (max-width: 359px) {
-  .site-header .button { padding-inline: 10px; gap: 6px; }
   .layers button { font-size: 12px; gap: 4px; }
   .review h2 { font-size: 16px; }
   .visits .note { font-size: 13px; }
