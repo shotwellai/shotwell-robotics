@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>Shotwell Robotics | Site QA/QC for general contractors</title>
-  <meta name="description" content="Shotwell walks your site and collects LiDAR and image data. We check every walk against your plans and your specs.">
+  <meta name="description" content="Shotwell scans your site with LiDAR and 360° cameras to flag work that’s out of spec.">
   <link rel="canonical" href="https://shotwellrobotics.com/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -18,9 +18,9 @@
   <meta property="og:image" content="https://shotwellrobotics.com/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script type="module" src="grid.js"></script>
-  <script type="module" src="scan.js?v=5"></script>
+  <script type="module" src="scan.js?v=6"></script>
   <!-- RB2B visitor identification, with the same key as shotwell.ai. It loads only on the live site. -->
   <script>if (/(^|\.)shotwellrobotics\.com$/.test(location.hostname)) !function(key) {if (window.reb2b) return;window.reb2b = {loaded: true};var s = document.createElement("script");s.async = true;s.src = "https://b2bjsstore.s3.us-west-2.amazonaws.com/b/" + key + "/" + key + ".js.gz";document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.getElementsByTagName("script")[0]);}("7N850HKY3RN1");</script>
 </head>
@@ -29,18 +29,18 @@
 
   <header class="site-header">
     <a class="brand" href="#" aria-label="Shotwell Robotics home"><img src="assets/shotwell-logo-horizontal-black.svg" width="152" height="48" alt="Shotwell"><span>Robotics</span></a>
+    <a class="button" href="mailto:hello@shotwellrobotics.com?subject=Site%20scan">Request a scan</a>
   </header>
 
   <main id="main">
     <section class="intro" aria-labelledby="title">
       <h1 id="title"><span>Always know what’s on your site.</span> <span class="second">And if it matches the plan.</span></h1>
-      <p>Shotwell walks your site and captures LiDAR scans and 360° photos. We check every walk against your plans and specs to make sure the work matches the design.</p>
-      <a class="button" href="mailto:hello@shotwellrobotics.com?subject=Site%20scan">Get your site scanned</a>
+      <p>Shotwell scans your site with LiDAR and 360° cameras to flag work that’s out of spec.</p>
     </section>
 
     <section class="sheet" aria-label="Example floor">
       <div class="floor">
-        <canvas class="scan" aria-hidden="true"></canvas>
+        <canvas class="scan" title="Drag to rotate" aria-hidden="true"></canvas>
         <button type="button" class="view-toggle" aria-pressed="false" aria-controls="floor-model" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 12h18M7 8h.5m4 0h.5m4 0h.5M7 16h.5m4 0h.5m4 0h.5"/></svg>
@@ -61,93 +61,127 @@
         </div>
       </div>
 
-      <div class="cell visits">
-        <h2>Visits</h2>
-        <ol>
-          <li><button type="button" data-visit="0" aria-pressed="false"><span>Tue Dec 1</span>Slab, outside walls, core</button></li>
-          <li><button type="button" data-visit="1" aria-pressed="false"><span>Fri Dec 4</span>Partitions framed</button></li>
-          <li><button type="button" data-visit="2" aria-pressed="false"><span>Tue Dec 8</span>Bathrooms framed</button></li>
-          <li><button type="button" data-visit="3" aria-pressed="true"><span>Fri Dec 11</span>Board delivered</button></li>
-        </ol>
-      </div>
-
-      <div class="cell layers">
-        <h2>Layers</h2>
-        <div role="group" aria-label="Layers of the floor">
-          <button type="button" data-layer="scan" aria-pressed="true">LiDAR scan</button>
+      <div class="legend">
+        <div class="sheet-info">
+          <h2>A2.01 · Level 2</h2>
+          <p class="note">Example floor · Invented data</p>
+        </div>
+        <div class="layers" role="group" aria-label="Layers of the floor">
+          <button type="button" data-layer="scan" aria-pressed="true">LiDAR</button>
           <button type="button" data-layer="photos" aria-pressed="true">360° photos</button>
           <button type="button" data-layer="plan" aria-pressed="true">Plan</button>
-          <button type="button" data-layer="issues" aria-pressed="true">Issues</button>
+          <button type="button" data-layer="issues" aria-pressed="true">Findings</button>
         </div>
       </div>
 
-      <div class="cell sheet-info">
-        <h2>Sheet</h2>
-        <p>A2.01, Level 2</p>
-        <p class="note">An example floor. The data is invented. Drag the floor to turn it.</p>
-      </div>
+      <div class="review" role="group" aria-labelledby="findings-title">
+        <div class="visits">
+          <h2 id="findings-title">Findings by visit</h2>
+          <p class="note" data-phase>Drywall delivered</p>
+          <ol aria-label="Site visits">
+            <li><button type="button" data-visit="0" aria-pressed="false" title="Shell and core">Dec 1</button></li>
+            <li><button type="button" data-visit="1" aria-pressed="false" title="Partitions framed">Dec 4</button></li>
+            <li><button type="button" data-visit="2" aria-pressed="false" title="Bathrooms framed">Dec 8</button></li>
+            <li><button type="button" data-visit="3" aria-pressed="true" title="Drywall delivered">Dec 11</button></li>
+          </ol>
+        </div>
 
-      <div class="cell issues">
-        <h2>Issues on <span data-visit-date>Fri Dec 11</span></h2>
-        <div class="issue-list" role="group" aria-label="Issues">
-          <button type="button" id="issue-0" aria-controls="issue-panel" aria-expanded="true" data-status="review">
-            <span class="mark">1</span><span class="issue-name">Partition is 12 in off the plan</span><span class="issue-status">Needs a field check</span>
-          </button>
-          <div class="issue-panel" id="issue-panel" role="region" aria-labelledby="issue-0">
-            <dl>
-              <div><dt>Plan</dt><dd data-field="plan">The wall is on grid line E.</dd></div>
-              <div><dt>Scan</dt><dd data-field="scan">The wall is 12 in east of grid line E.</dd></div>
-              <div><dt>Specs</dt><dd data-field="manual">The tolerance is ±1/4 in. The wall is outside it.</dd></div>
-              <div><dt>Photo</dt><dd data-field="photo">Studs with no board. The fix is small today.</dd></div>
-              <div><dt>First seen</dt><dd data-field="seen">Fri Dec 4, when the wall went up.</dd></div>
-            </dl>
-            <button type="button" class="escalate" aria-expanded="false" aria-controls="issue-draft">Escalate</button>
-            <blockquote class="draft" id="issue-draft" hidden></blockquote>
+        <div class="issues">
+          <div class="issue-list" role="group" aria-label="Findings on Dec 11">
+            <button type="button" id="issue-0" aria-controls="issue-panel" aria-expanded="true" data-status="review">
+              <span class="mark">1</span><span class="issue-name">Partition off plan</span><span class="issue-status">Needs a field check</span>
+            </button>
+            <div class="issue-panel" id="issue-panel" role="region" aria-labelledby="issue-0">
+              <svg class="detail" viewBox="0 0 320 92" role="img" aria-label="The partition is 12 inches east of grid line E.">
+                <defs>
+                  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+                    <path d="M-1 1 1 -1M0 6 6 0M5 7 7 5" stroke="#db8804" stroke-width="1"/>
+                  </pattern>
+                  <path id="tick" d="m-4 4 8 -8" stroke-width="1.8"/>
+                </defs>
+                <g data-detail="0">
+                  <path class="planned" d="M52 8V85M47 9h10m-10 75h10"/>
+                  <path class="wall" d="M252 8h16v76h-16z"/>
+                  <path d="M43 49H277"/>
+                  <use href="#tick" x="52" y="49"/><use href="#tick" x="260" y="49"/>
+                  <text class="measure" x="156" y="39">12 in east</text>
+                  <text class="blue" x="87" y="74">Grid E</text>
+                  <text x="222" y="74">Wall</text>
+                </g>
+                <g data-detail="1" hidden>
+                  <path class="planned" d="M31 8V85"/>
+                  <path class="wall" d="M130 33h15v50h-15z"/>
+                  <path d="M22 26h124M137 18v14M153 33h37m-10 -8v65m-27 -7h37"/>
+                  <use href="#tick" x="31" y="26"/><use href="#tick" x="137" y="26"/>
+                  <use href="#tick" x="180" y="33"/><use href="#tick" x="180" y="83"/>
+                  <text x="84" y="18">4′ 7″</text><text class="blue" x="64" y="68">Grid B</text>
+                  <text class="measure" x="240" y="64">17′ 9″</text>
+                </g>
+                <g data-detail="2" hidden>
+                  <path class="planned" d="M20 31h280V46H20z"/>
+                  <path class="wall" d="M20 31h146V46H20z"/>
+                  <path d="M20 55v26m146 -26v26M12 73h162"/>
+                  <use href="#tick" x="20" y="73"/><use href="#tick" x="166" y="73"/>
+                  <text class="blue" x="160" y="19">Grid C · Plan 27′ 7″</text>
+                  <text x="93" y="66">14′ 5″ visible</text><text x="233" y="66">Hidden</text>
+                </g>
+                <g data-detail="3" hidden>
+                  <path class="planned" d="M73 23h174M80 15v31M240 15v31"/>
+                  <path class="opening" d="M12 40h68v13H12zm228 0h68v13h-68z"/>
+                  <path d="M80 55v30M240 55v30M73 66h174"/>
+                  <use href="#tick" x="80" y="66"/><use href="#tick" x="240" y="66"/>
+                  <text class="blue" x="160" y="16">Plan 3′ 1½″</text>
+                  <text class="measure" x="160" y="54">Scan 3′ 1⅝″</text>
+                </g>
+              </svg>
+              <dl>
+                <div><dt>Specs</dt><dd data-field="manual">±¼ in tolerance</dd></div>
+                <div><dt>Photo</dt><dd data-field="photo">Exposed studs</dd></div>
+                <div><dt>First seen</dt><dd data-field="seen">Dec 4</dd></div>
+              </dl>
+              <button type="button" class="escalate" aria-expanded="false" aria-controls="issue-draft">Escalate</button>
+              <blockquote class="draft" id="issue-draft" hidden></blockquote>
+            </div>
+            <button type="button" id="issue-1" aria-controls="issue-panel" aria-expanded="false" data-status="review">
+              <span class="mark">2</span><span class="issue-name">Unplanned wall</span><span class="issue-status">Needs a field check</span>
+            </button>
+            <button type="button" id="issue-2" aria-controls="issue-panel" aria-expanded="false" data-status="unverified">
+              <span class="mark">3</span><span class="issue-name">Obstructed wall</span><span class="issue-status">Could not measure</span>
+            </button>
+            <button type="button" id="issue-3" aria-controls="issue-panel" aria-expanded="false" data-status="compared">
+              <span class="mark">4</span><span class="issue-name">Door opening</span><span class="issue-status">Close to plan</span>
+            </button>
           </div>
-          <button type="button" id="issue-1" aria-controls="issue-panel" aria-expanded="false" data-status="review">
-            <span class="mark">2</span><span class="issue-name">Wall is not on the plan</span><span class="issue-status">Needs a field check</span>
-          </button>
-          <button type="button" id="issue-2" aria-controls="issue-panel" aria-expanded="false" data-status="unverified">
-            <span class="mark">3</span><span class="issue-name">Wall is hidden by stored board</span><span class="issue-status">Could not measure</span>
-          </button>
-          <button type="button" id="issue-3" aria-controls="issue-panel" aria-expanded="false" data-status="compared">
-            <span class="mark">4</span><span class="issue-name">Door opening agrees with the plan</span><span class="issue-status">Close to plan</span>
-          </button>
+          <p class="no-issues" hidden>No findings on this visit.</p>
         </div>
-        <p class="no-issues" hidden>No issues on this visit. The partitions are not built.</p>
       </div>
     </section>
 
-    <section class="steps" aria-labelledby="steps-title">
-      <h2 id="steps-title">From a walk to a decision.</h2>
+    <section class="steps" aria-label="How it works">
       <ol>
         <li>
-          <span class="bubble" aria-hidden="true">1</span>
-          <h3>Walk</h3>
-          <p>We walk the floor with a LiDAR scanner and a 360° camera. You choose how often.</p>
+          <svg aria-hidden="true" viewBox="0 0 144 88"><use href="assets/workflow.svg#scan"/></svg>
+          <h2>Scan the site</h2>
         </li>
         <li>
-          <span class="bubble" aria-hidden="true">2</span>
-          <h3>Check</h3>
-          <p>We line up each scan with your plans. Each tolerance comes from your specs.</p>
+          <svg aria-hidden="true" viewBox="0 0 144 88"><use href="assets/workflow.svg#compare"/></svg>
+          <h2>Compare with plans</h2>
         </li>
         <li>
-          <span class="bubble" aria-hidden="true">3</span>
-          <h3>List</h3>
-          <p>Your team gets a short list: what is off the plan, what we could not measure, and what agrees.</p>
+          <svg aria-hidden="true" viewBox="0 0 144 88"><use href="assets/workflow.svg#review"/></svg>
+          <h2>Review findings</h2>
         </li>
         <li>
-          <span class="bubble" aria-hidden="true">4</span>
-          <h3>Decide</h3>
-          <p>Your team confirms, escalates, or snoozes each issue. Escalate writes a draft Observation or RFI.</p>
+          <svg aria-hidden="true" viewBox="0 0 144 88"><use href="assets/workflow.svg#draft"/></svg>
+          <h2>Draft an RFI</h2>
         </li>
       </ol>
     </section>
 
     <section class="close" id="contact" aria-labelledby="close-title">
-      <h2 id="close-title">Start with one floor.</h2>
-      <div class="close-copy">
-        <p>Send us the plans and specs for one floor. We walk it and send your team our findings.</p>
+      <div>
+        <h2 id="close-title">Start with one floor.</h2>
+        <p>Send us your plans and specs.</p>
       </div>
       <div class="close-actions">
         <a class="button" href="mailto:hello@shotwellrobotics.com?subject=Site%20scan">Get your site scanned</a>
@@ -158,7 +192,7 @@
 
   <footer class="site-footer">
     <span>&copy; <span id="year">2026</span> Shotwell Robotics</span>
-    <a href="mailto:hello@shotwellrobotics.com?subject=Drywall%20application%20robot">Also in development: a drywall application robot</a>
+    <a href="mailto:hello@shotwellrobotics.com?subject=Drywall%20application%20robot">Drywall robot (in development)</a>
     <span class="footer-links"><a href="privacy/">Privacy</a><a href="https://shotwell.ai/">Shotwell AI</a></span>
   </footer>
 </body>

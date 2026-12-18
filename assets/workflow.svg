@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- A survey tripod with a horizontal sweep and a dotted return. -->
+  <symbol id="scan" viewBox="0 0 144 88">
+    <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <g stroke="#bcceef" stroke-width=".9">
+        <path d="M18 61l57 22 52-22-57-22zM35 54l57 22m-40-29 58 22M36 68l53-22M56 75l52-22"/>
+        <path d="M70 37v40" stroke-dasharray="2 3"/>
+      </g>
+      <path d="M70 24L16 13v25zM70 24l57-13v27z" fill="#e6efff"/>
+      <g stroke="#345fcc">
+        <ellipse cx="71" cy="24" rx="56" ry="12" stroke-dasharray="1 3" stroke-width="1.4"/>
+        <path d="M16 14v25m111-29v29" stroke-dasharray="1 4" stroke-width="2.3"/>
+        <path d="M17 20l53 4-53 7m109-16L70 24l56 7" stroke-width="1.15"/>
+      </g>
+      <g stroke="#14264a" stroke-width="1.6" fill="#fff">
+        <path d="M69 36l-2 25h5l1-25zm-5 0L46 71l4 1 18-35zm12 0 15 41 4-2-15-40z"/>
+        <path d="M46 71l-1 4m48 1 2 4M69 62v3m-42-2 16 2m57 9 12-4" stroke-width="1.1"/>
+        <rect x="60" y="32" width="23" height="6" rx="2" fill="#afcaff"/>
+        <rect x="61" y="8" width="21" height="24" rx="5"/>
+        <path d="M65 9h12v22H65z" fill="#dce8ff"/>
+        <circle cx="71" cy="20" r="5.2" fill="#204cbe"/>
+        <circle cx="70" cy="19" r="1.5" fill="white" stroke="none"/>
+        <path d="M53 58l5 2m27 1 5-2M67 51h5"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- The drawing and scan use the same reference points. -->
+  <symbol id="compare" viewBox="0 0 144 88">
+    <g stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <g transform="matrix(.93 .35 -.72 .48 54 27)" stroke="#204cbe">
+        <path d="M0 0h86v54H0z" fill="#eaf1ff" stroke-width="1.8"/>
+        <path d="M4 4h78v46H4zM30 4v17M58 4v17M4 21h8m6 0h24m6 0h34M4 31h16m7 0h34m6 0h15M43 31v19" stroke-width="2"/>
+      </g>
+      <path d="M15 30v23M54 5v22m41 34v22m39-47v22" stroke="#193971" stroke-dasharray="2 3"/>
+      <g transform="matrix(.93 .35 -.72 .48 54 5)">
+        <path d="M0 0h86v54H0z" stroke="#214aba" stroke-width="1.7" fill="white" fill-opacity=".92"/>
+        <path d="M4 4h78v46H4zM30 4v17M58 4v17M4 21h8m6 0h24m6 0h34M4 31h16m7 0h34m6 0h15M43 31v19" stroke="#152442" stroke-dasharray="1 3.7" stroke-width="2.5"/>
+        <path d="M48 31v19" stroke="#ee9103" stroke-width="3.3"/>
+        <path d="M33 28h29v25H33z" stroke="#db8b09" stroke-dasharray="4 4" stroke-width="1.5"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- Field check at a partition beside a door opening. -->
+  <symbol id="review" viewBox="0 0 144 88">
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M16 58l64 24 51-29-63-21z" fill="#f4f8ff" stroke="#9fb6e4"/>
+      <path d="M36 47l63 24M55 37l61 24M38 66l51-28m-29 36 51-27" stroke="#ccdaf3"/>
+      <g stroke="#203e7e" stroke-width="1.45">
+        <path d="M24 55V24L62 7l60 21v30L64 37z" fill="#d9e7ff"/>
+        <path d="M24 24l5 2v31l-5-2zM24 24L62 7l60 21-5 3L63 12 29 26z" fill="#fff"/>
+        <path d="M29 26l34-14v28L29 57z" fill="#f4f8ff"/>
+        <path d="M63 12l54 19v30l-15-6V34l-16-6v21l-23-9z" fill="#deebff"/>
+        <path d="M86 49l5-2V30l-5-2zm31 12 5-3V28l-5 3z" fill="#adc8f7"/>
+        <path d="M57 63V35l4-2 17 6v30l-4 2-17-8z" fill="#fff"/>
+        <path d="M57 35l17 6v30l-17-8z" fill="#b8d2ff"/>
+        <path d="M74 41l4-2"/>
+      </g>
+      <path d="M50 67l26 10 10-6" stroke="#3864ca" stroke-dasharray="3 3" stroke-width="1.5"/>
+      <path d="M57 23a11 11 0 1 1 14 0l-7 10z" fill="#f6a100" stroke="#fff" stroke-width="1.6"/>
+      <path d="M64 9v7m0 4v.2" stroke="#152442" stroke-width="2.6"/>
+    </g>
+  </symbol>
+
+  <!-- A draft with a folded corner and a field pencil. -->
+  <symbol id="draft" viewBox="0 0 144 88">
+    <g stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <path d="M33 18h53v63H33z" fill="#e0ecff" stroke="#5980d9" stroke-width="1.4"/>
+      <g stroke="#173361" stroke-width="1.6">
+        <path d="M42 7h42l10 10v57H42z" fill="white"/>
+        <path d="M84 7v10h10" fill="#cadfff"/>
+      </g>
+      <path d="M52 31V19h5a3 3 0 0 1 0 6h-5m5 0 4 6m5 0V19h8m-8 6h6m6-6v12" stroke="#204cbe" stroke-width="2.4"/>
+      <path d="M52 40h32M52 47h26m-26 7h20m-20 10h11" stroke="#7291cc" stroke-width="1.5"/>
+      <g transform="rotate(37 98 45)" stroke="#162c57" stroke-width="1.5">
+        <path d="M93 15h10v50l-5 10-5-10z" fill="#ffd583"/>
+        <path d="M93 19h10v6H93zM93 65h10l-5 10z" fill="#fff"/>
+        <path d="M99 26v38" stroke="#d98205"/>
+        <path d="M98 71v4"/>
+      </g>
+    </g>
+  </symbol>
+</svg>

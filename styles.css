@@ -102,7 +102,7 @@ main > section::before, .page::before, .site-footer::before {
 .intro, .steps, .close, .page { padding: var(--section-space) var(--inset); }
 .intro, .close { background: linear-gradient(98deg, #fff 42%, transparent), var(--grid), #f6f9ff; }
 /* Align the grid with the top edge of the scan. */
-.intro { background-position: left bottom; isolation: isolate; }
+.intro { padding-block: clamp(22px, 2vw, 32px); background-position: left bottom; isolation: isolate; }
 .grid-hover {
   --grid-line: rgb(27 73 196 / 24%);
   position: absolute;
@@ -128,7 +128,7 @@ main > section::before, .page::before, .site-footer::before {
   height: var(--grid-step);
   background: rgb(27 73 196 / 13%);
 }
-.intro .button { margin-top: clamp(16px, 1.5vw, 22px); }
+
 h1 {
   font-size: clamp(30px, 4.5vw, 80px);
   font-weight: 800; font-stretch: 108%;
@@ -139,17 +139,17 @@ h1 span { display: block; }
 .intro .second { color: #687791; }
 .intro p {
   margin-top: clamp(12px, 1.2vw, 18px);
-  max-width: 36em;
+  max-width: 48em;
   text-wrap: pretty;
   font-size: clamp(17px, 1.35vw, 20px);
 }
 
-/* The sheet: the floor, the issues beside it, and a title block under it. */
+/* The drawing and legend share a column beside the visit timeline and findings. */
 .sheet {
   display: grid;
-  grid-template-columns: minmax(0, 13fr) minmax(0, 9fr) minmax(0, 9fr) minmax(320px, 400px);
-  grid-template-rows: minmax(clamp(380px, 38vw, 600px), 1fr) auto;
-  grid-template-areas: "floor floor floor issues" "visits layers info issues";
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 404px);
+  grid-template-rows: minmax(clamp(530px, 38vw, 600px), 1fr) auto;
+  grid-template-areas: "floor review" "legend review";
 }
 .floor {
   --control-gap: clamp(10px, 1.2vw, 18px);
@@ -247,24 +247,22 @@ h1 span { display: block; }
   .view-toggle { height: 34px; padding: 0 9px; gap: 5px; font-size: 13px; }
   .model-tools button { height: 32px; width: 32px; }
 }
-.cell { padding: 12px var(--inset) 14px; border-top: 1px solid var(--line); min-width: 0; }
-.cell + .cell { border-left: 1px solid var(--line); }
-.cell h2 { margin-bottom: 10px; font-size: 13px; font-weight: 400; color: var(--muted); }
-.visits { grid-area: visits; }
-.layers { grid-area: layers; }
-.sheet-info { grid-area: info; }
-.sheet-info .note { margin-top: 6px; }
-.issues { grid-area: issues; border-top: 0; display: flex; flex-direction: column; }
 
-.visits button { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; width: 100%; padding: 4px 0 4px 14px; font-size: 15px; color: var(--muted); position: relative; }
-.visits button span { font-variant-numeric: tabular-nums; }
-.visits button::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border: 1px solid var(--muted); }
-.visits button:hover { color: var(--ink); }
-.visits button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
-.visits button[aria-pressed="true"]::before { background: var(--blue); border-color: var(--blue); }
-
-.layers div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
-.layers button { display: flex; align-items: center; gap: 9px; padding: 3px 0; font-size: 15px; }
+.legend {
+  grid-area: legend;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px var(--inset);
+  border-top: 1px solid var(--line);
+}
+.sheet-info h2 { font-size: 15px; font-weight: 650; }
+.sheet-info .note { font-size: 13px; }
+.layers { display: flex; border: 1px solid var(--line); border-radius: 4px; }
+.layers button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 0 clamp(10px, 1vw, 16px); min-height: 38px; font-size: 14px; font-weight: 500; }
+.layers button + button { border-left: 1px solid var(--line); }
+.layers button:hover { color: var(--blue); background: #f4f8ff; }
 .layers button::before { content: ""; flex: none; width: 14px; height: 9px; }
 .layers [data-layer="scan"]::before { background: radial-gradient(circle, var(--ink) 0 1px, transparent 1.3px) 0 0 / 4.5px 4.5px; }
 .layers [data-layer="photos"]::before { width: 9px; margin: 0 2.5px; border-radius: 50%; border: 1.5px solid var(--ink); }
@@ -273,9 +271,27 @@ h1 span { display: block; }
 .layers button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
 .layers button[aria-pressed="false"]::before { opacity: .3; }
 
-/* Issues */
-.issues h2 { font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
-.issue-list { display: grid; margin: 0 calc(-1 * var(--inset)); border-top: 1px solid var(--line); }
+/* A connected timeline keeps each visit one tap away. */
+.review { grid-area: review; border-left: 1px solid var(--line); }
+.review h2 { font-size: 17px; font-weight: 650; }
+.visits {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  padding: 15px var(--inset) 10px;
+  border-bottom: 1px solid var(--line);
+}
+.visits .note { text-align: right; }
+.visits ol { display: flex; justify-content: space-between; grid-column: 1 / -1; margin: 5px -6px 0; position: relative; }
+.visits ol::before { content: ""; position: absolute; inset: 13px 30px auto; border-top: 1px solid var(--rule); }
+.visits button { position: relative; display: grid; justify-items: center; gap: 7px; padding: 9px 0 2px; width: 60px; color: var(--muted); font-size: 14px; font-weight: 500; }
+.visits button::before { content: ""; width: 9px; height: 9px; background: white; border: 1.5px solid #7a8cb7; border-radius: 50%; }
+.visits button:hover, .visits button[aria-pressed="true"] { color: var(--blue); }
+.visits button:hover::before { border-color: var(--blue); }
+.visits button[aria-pressed="true"] { font-weight: 700; }
+.visits button[aria-pressed="true"]::before { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 0 2px white, 0 0 0 3px var(--blue); }
+
+.issue-list { display: grid; }
 .issue-list > button {
   position: relative;
   display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 1px 12px; align-items: center;
@@ -300,11 +316,11 @@ h1 span { display: block; }
 [data-status="review"] .mark { background: var(--markup); color: var(--ink); }
 [data-status="unverified"] .mark { border: 1.5px dashed var(--ink); }
 [data-status="compared"] .mark { border: 1.5px solid var(--ok); color: var(--ok); }
-.issue-name { font-size: 16px; font-weight: 500; line-height: 1.3; }
+.issue-name { font-size: 16px; font-weight: 600; line-height: 1.3; }
 .issue-status { font-size: 13px; color: var(--muted); }
 [data-status="review"] .issue-status { color: var(--markup-text); }
 [data-status="compared"] .issue-status { color: var(--ok); }
-.no-issues { padding: 14px 0; color: var(--muted); }
+.no-issues { padding: 14px var(--inset); color: var(--muted); }
 
 .issue-panel {
   padding: 8px var(--inset) 14px;
@@ -312,38 +328,67 @@ h1 span { display: block; }
   border-bottom: 1px solid var(--line);
   background: rgb(27 73 196 / 2%);
 }
-.issue-panel dl > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 4px 0; font-size: 15px; }
-.issue-panel dt { color: var(--muted); }
+/* Detail drawings carry the plan and scan measurements. */
+.detail { display: block; width: 100%; max-width: 350px; height: auto; margin: 0 auto 7px; stroke: var(--ink); fill: none; }
+.detail .planned { stroke: var(--blue); stroke-dasharray: 5 3; stroke-width: 1.5; }
+.detail .wall { fill: url(#hatch); stroke: var(--markup-text); }
+.detail .opening { fill: #d8efe7; stroke: var(--ok); }
+.detail text { font: 550 14px Archivo, sans-serif; text-anchor: middle; stroke: none; fill: var(--ink); }
+.detail .measure { font-size: 18px; font-weight: 700; }
+.detail .blue { fill: var(--blue); }
+.issue-panel dl > div { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 14px; }
+.issue-panel dt { color: var(--muted); white-space: nowrap; }
+.issue-panel dd { text-align: right; }
 /* Escalate is a control of the example, not the action of the page. It stays quiet. */
-.escalate { margin-top: 12px; padding: 6px 14px; border: 1px solid rgb(15 24 48 / 35%); font-size: 14px; font-weight: 500; }
-.escalate:hover, .escalate[aria-expanded="true"] { background: var(--markup); border-color: var(--markup); }
+.escalate { margin-top: 10px; padding: 6px 14px; border: 1px solid var(--rule); color: var(--blue); background: white; font-size: 14px; font-weight: 600; }
+.escalate:hover, .escalate[aria-expanded="true"] { background: var(--blue); color: white; border-color: var(--blue); }
 .draft { margin-top: 12px; padding: 2px 0 2px 14px; border-left: 2px solid var(--markup); font-size: 15px; white-space: pre-line; }
 
-/* Steps: the numbers sit in grid bubbles, as on the drawing. */
-.steps h2 { margin-bottom: clamp(18px, 1.8vw, 26px); font-size: clamp(24px, 2.7vw, 42px); font-weight: 800; font-stretch: 108%; line-height: 1.05; letter-spacing: -.015em; }
-.steps ol { --step-gap: clamp(20px, 2.6vw, 40px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px var(--step-gap); }
-.steps li { position: relative; }
-.steps li::before {
+/* Show the draft in place of the measurements so the adjacent scan stays put. */
+@media (min-width: 1050px) {
+  .issue-panel { display: grid; }
+  .detail { grid-area: 1 / 1; }
+  .issue-panel dl { grid-area: 2 / 1; }
+  .issue-panel:has(.draft:not([hidden])) :is(.detail, dl) { visibility: hidden; }
+  .draft { grid-area: 1 / 1 / 3; align-self: center; margin-top: 0; font-size: 14px; }
+  .escalate { justify-self: start; }
+}
+
+/* The four drawing details are one continuous sequence. */
+.steps { padding-block: clamp(24px, 2vw, 34px); }
+.steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 24px; }
+.steps li { position: relative; text-align: center; }
+.steps svg { display: block; width: clamp(114px, 10vw, 160px); margin: 0 auto 12px; }
+.steps h2 { font-size: clamp(17px, 1.45vw, 22px); font-weight: 650; letter-spacing: -.015em; line-height: 1.2; }
+.steps li:not(:last-child)::before {
   content: "";
   position: absolute;
-  inset: 14px calc(-1 * var(--step-gap)) auto 28px;
+  top: 38%;
+  left: 75%;
+  width: 50%;
   height: 1px;
   background: var(--guide);
 }
-.steps li:last-child::before { right: 0; }
-.bubble { display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--blue); border-radius: 50%; font-size: 13px; font-weight: 600; color: var(--blue); }
-.steps h3 { margin: 10px 0 6px; font-size: 22px; font-weight: 700; line-height: 1.2; }
-.steps p { font-size: 16px; max-width: 30em; }
+.steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 38%;
+  left: 125%;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid var(--plan);
+  border-top: 1px solid var(--plan);
+  transform: translate(-100%, -45%) rotate(45deg);
+}
 
 /* Close */
-.close {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px clamp(24px, 6vw, 96px); align-items: start;
-}
-.close h2 { grid-column: 1 / -1; font-size: clamp(30px, 4.5vw, 80px); font-weight: 800; font-stretch: 108%; line-height: 1.02; letter-spacing: -.02em; }
-.close-copy p:first-child { font-size: clamp(19px, 1.7vw, 25px); line-height: 1.35; max-width: 27em; }
-.close-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.close { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.close h2 { font-size: clamp(30px, 3.35vw, 54px); font-weight: 800; font-stretch: 108%; line-height: 1.06; letter-spacing: -.02em; }
+.close p { font-size: clamp(17px, 1.35vw, 20px); margin-top: 9px; }
+.close-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .button { display: inline-flex; align-items: center; gap: 20px; padding: 15px 24px; background: var(--blue); color: var(--paper); font-weight: 700; text-decoration: none; }
-.close .button::after {
+.site-header .button { font-size: 15px; padding: 10px 17px; }
+.button::after {
   content: "";
   width: 13px;
   height: 13px;
@@ -367,24 +412,24 @@ h1 span { display: block; }
 .page a { text-underline-offset: 4px; }
 
 @media (min-width: 1700px) {
-  h1, .close h2 { font-size: 80px; }
+  .page h1 { font-size: 80px; }
 }
 
-/* Medium screens: the floor on top, then the title block beside the issues. */
-@media (max-width: 1099px) {
+@media (max-width: 1049px) {
   .sheet {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
-    grid-template-areas: "floor floor" "visits issues" "layers issues" "info issues";
+    grid-template-areas: "floor" "legend" "review";
   }
   .floor { height: clamp(300px, 52vw, 560px); }
-  .issues { border-top: 1px solid var(--line); }
-  .steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .steps li:nth-child(even)::before { right: 0; }
-  .cell + .cell { border-left: 0; }
-  .issues.cell { border-left: 1px solid var(--line); }
+  .review { border-left: 0; border-top: 1px solid var(--line); }
+  .issue-panel { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--inset); align-items: center; }
+  .detail { grid-row: span 2; }
+  .escalate { justify-self: start; }
+  .draft { grid-column: 1 / -1; }
+  .steps li:not(:last-child)::before { width: 30%; left: 85%; }
+  .steps li:not(:last-child)::after { left: 115%; }
 }
-/* Narrow screens: one column. The issues come directly after the visits. */
 @media (max-width: 719px) {
   /* The edge of the sheet doubles as the dimension line on phones. */
   :root { --dimension-gap: 0px; }
@@ -396,21 +441,34 @@ h1 span { display: block; }
   h1 span { text-wrap: balance; }
   .brand img { width: 108px; height: 34px; }
   .brand { gap: 10px; }
-  .brand span { padding-left: 10px; }
+  .brand span { padding-left: 10px; font-size: 14px; }
   .button { font-size: clamp(14px, 3.8vw, 17px); padding: 13px 14px; gap: 10px; }
-  .close .button::after { width: 11px; height: 11px; }
-  .sheet { grid-template-columns: minmax(0, 1fr); grid-template-areas: "floor" "visits" "issues" "layers" "info"; }
+  .button::after { width: 11px; height: 11px; }
+  .site-header { gap: 8px; }
+  .site-header .button { font-size: 13px; padding: 10px 12px; white-space: nowrap; }
   .floor { height: 66vw; }
-  .issues.cell { border-left: 0; }
-  .close { grid-template-columns: 1fr; }
-  .steps ol { --step-gap: 18px; grid-template-columns: 1fr; gap: var(--step-gap); }
-  .steps li { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; }
-  .steps li::before { inset: 28px auto calc(-1 * var(--step-gap)) 14px; height: auto; width: 1px; background: none; border-left: 1px dashed var(--rule); }
-  .steps li:last-child::before { display: none; }
-  .bubble { grid-row: span 2; }
-  .steps h3 { margin-top: 0; }
+  .legend { flex-direction: column; gap: 9px; padding-block: 10px 12px; }
+  .sheet-info { display: flex; width: 100%; justify-content: space-between; gap: 5px; align-items: center; }
+  .layers { width: 100%; }
+  .layers button { flex: 1 0 auto; font-size: 13px; gap: 5px; padding-inline: 3px; }
+  .issue-panel { display: block; }
+  .close { display: grid; grid-template-columns: 1fr; }
+  .close-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps li:nth-child(2)::before, .steps li:nth-child(2)::after { display: none; }
+  .steps h2 { font-size: clamp(14px, 3.85vw, 17px); }
+  .steps svg { width: clamp(88px, 25vw, 114px); margin-bottom: 7px; }
 }
-
+@media (max-width: 389px) {
+  .site-header:has(.button) .brand span { display: none; }
+}
+@media (max-width: 359px) {
+  .site-header .button { padding-inline: 10px; gap: 6px; }
+  .layers button { font-size: 12px; gap: 4px; }
+  .review h2 { font-size: 16px; }
+  .visits .note { font-size: 13px; }
+  .sheet-info .note { font-size: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }

@@ -28,9 +28,9 @@ const ISSUES = [
     feature: 'Partition E', measure: '12 in off',
     plan: 'The wall is on grid line E.',
     scan: 'The wall is 12 in east of grid line E.',
-    manual: 'The tolerance is ±1/4 in. The wall is outside it.',
-    photo: 'Studs with no board. The fix is small today.',
-    seen: 'Fri Dec 4, when the wall went up.',
+    manual: '±¼ in tolerance',
+    photo: 'Exposed studs',
+    seen: 'Dec 4',
     draft: 'Observation\nLevel 2, grid line E. The partition is 12 in east of its location on sheet A2.01.\nEvidence: scan and photo from Dec 4.\nRequest: move the wall before the board goes up.',
   },
   {
@@ -38,9 +38,9 @@ const ISSUES = [
     feature: 'Extra wall', measure: '17 ft 9 in',
     plan: 'No wall at this location.',
     scan: 'A wall 17 ft 9 in long, 4 ft 7 in east of grid line B.',
-    manual: 'Asks for an RFI when the work and the drawings differ.',
-    photo: 'Framed, with electrical boxes installed.',
-    seen: 'Tue Dec 8. No wall was there on Dec 4.',
+    manual: 'RFI required for changes',
+    photo: 'Framing and electrical boxes',
+    seen: 'Dec 8',
     draft: 'RFI\nLevel 2, between grid lines B and C. A framed wall 17 ft 9 in long is on site. Sheet A2.01 shows no wall.\nEvidence: scan and photo from Dec 8.\nQuestion: is this wall part of a revision that is not in the current set?',
   },
   {
@@ -48,9 +48,9 @@ const ISSUES = [
     feature: 'Wall C', measure: '14 ft 5 in seen',
     plan: 'A wall 27 ft 7 in long on grid line C.',
     scan: '14 ft 5 in measured. Pallets hide the other part.',
-    manual: 'No check is possible on the hidden part.',
-    photo: 'Pallets of board against the wall.',
-    seen: 'Fri Dec 11. The wall was clear on Dec 8.',
+    manual: 'Can’t verify hidden section',
+    photo: 'Drywall blocking the scan',
+    seen: 'Dec 11',
     draft: '',
   },
   {
@@ -58,9 +58,9 @@ const ISSUES = [
     feature: 'Opening', measure: '3 ft 1⅝ in',
     plan: 'A rough opening 3 ft 1 1/2 in wide.',
     scan: 'The opening is 3 ft 1 5/8 in wide.',
-    manual: 'The tolerance is ±1/4 in. The opening is inside it.',
-    photo: 'Framed, with no door frame installed.',
-    seen: 'Fri Dec 4.',
+    manual: 'Within ±¼ in tolerance',
+    photo: 'Rough framing only',
+    seen: 'Dec 4',
     draft: '',
   },
 ];
@@ -530,7 +530,7 @@ const visitButtons = [...document.querySelectorAll('.visits button')];
 
 function setDraft(open) {
   escalate.setAttribute('aria-expanded', String(open));
-  escalate.textContent = open ? 'Close the draft' : 'Escalate';
+  escalate.textContent = open ? 'Close draft' : 'Escalate';
   draft.hidden = !open;
 }
 
@@ -545,7 +545,11 @@ function selectIssue(index, focus = false) {
     const button = issueButtons[index];
     button.after(panel);
     panel.setAttribute('aria-labelledby', button.id);
-    for (const name of ['plan', 'scan', 'manual', 'photo', 'seen']) panel.querySelector(`[data-field="${name}"]`).textContent = issue[name];
+    panel.querySelector('.detail').setAttribute('aria-label', `Plan: ${issue.plan} Scan: ${issue.scan}`);
+    panel.querySelectorAll('[data-detail]').forEach(drawing => {
+      drawing.toggleAttribute('hidden', Number(drawing.dataset.detail) !== index);
+    });
+    for (const name of ['manual', 'photo', 'seen']) panel.querySelector(`[data-field="${name}"]`).textContent = issue[name];
     draft.textContent = issue.draft;
     escalate.hidden = !issue.draft;
     if (focus) {
@@ -559,7 +563,8 @@ function selectIssue(index, focus = false) {
 function selectVisit(next) {
   if (next !== visit) { previousVisit = visit; visit = next; visitChangedAt = elapsed; }
   visitButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.visit) === visit)));
-  document.querySelector('[data-visit-date]').textContent = visitButtons[visit].querySelector('span').textContent;
+  document.querySelector('.issue-list').setAttribute('aria-label', 'Findings on ' + visitButtons[visit].textContent);
+  document.querySelector('[data-phase]').textContent = visitButtons[visit].title;
   const open = ISSUES.map((issue, index) => shows(issue, visit) ? index : -1).filter(index => index >= 0);
   issueButtons.forEach((button, index) => { button.hidden = !open.includes(index); });
   document.querySelector('.no-issues').hidden = open.length > 0;

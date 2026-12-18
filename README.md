@@ -1,6 +1,6 @@
 # Shotwell Robotics
 
-The company website for Shotwell Robotics. The page presents the site QA/QC product for general contractors. It has one interactive drawing sheet, four short steps, and a short call to action. The drywall application robot is one link in the footer.
+The company website for Shotwell Robotics. The page presents the site QA/QC product for general contractors. The interactive drawing pairs each site visit with findings and dimension drawings. Four illustrations show the steps from a site scan to an RFI draft. The drywall application robot has one link in the footer.
 
 **Production:** https://shotwellrobotics.com
 
@@ -23,7 +23,7 @@ Then visit http://localhost:8766.
 - `floor-model.js`: the optional 3D view. Uses the same walls, openings, scan points, visits and findings as the drawing sheet. Loaded on first use.
 - `grid.js`: lights up the intro grid under a hovering pointer.
 - `privacy/index.html`: the privacy notice. Keep it in step with the tracking that the page loads.
-- `assets/`: Shotwell branding, the typeface, and the link-preview image.
+- `assets/` contains Shotwell branding, the typeface, the link-preview image, and the four workflow illustrations in `workflow.svg`.
 
 The page does not load `robots.js` or `assets/icons/`. They stay in the repository for a future page about the drywall robot.
 
@@ -35,7 +35,7 @@ The contact links open an email draft to `hello@shotwellrobotics.com`. There is 
 
 ### Rules for the content
 
-- All data on the page is invented. The floor, the visits, and the issues use no project data. The Sheet cell has a note that says so. Keep this note.
+- All data on the page is invented. The floor, the visits, and the issues use no project data. The legend below the floor has a note that says so. Keep this note.
 - Do not name a customer or quote a customer call without written permission.
 - Use the words of the product. The issue states are "Needs a field check", "Could not measure", and "Close to plan". The decisions are Confirm, Escalate, Snooze, and Not relevant. They come from `pilot/gc-issues.mjs` in `shotwellai/qc`.
 - Do not state a measurement accuracy. Do not claim an integration that the product does not have. Today, Escalate writes a draft Observation or RFI that the team sends through its own system.
