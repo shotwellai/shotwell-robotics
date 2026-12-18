@@ -1,6 +1,6 @@
 # Shotwell Robotics
 
-The company website for Shotwell Robotics. The page presents the site QA/QC product for general contractors. It has one interactive drawing sheet, one statement about the three sources, four short steps, and a short call to action. The drywall application robot is one link in the footer.
+The company website for Shotwell Robotics. The page presents the site QA/QC product for general contractors. It has one interactive drawing sheet, four short steps, and a short call to action. The drywall application robot is one link in the footer.
 
 **Production:** https://shotwellrobotics.com
 

@@ -99,7 +99,7 @@ main > section::before, .page::before, .site-footer::before {
 .brand img { width: 132px; height: 42px; object-fit: contain; }
 .brand span { padding-left: 14px; border-left: 1px solid var(--line); font-size: 15px; color: var(--muted); }
 
-.intro, .sources, .steps, .close, .page { padding: var(--section-space) var(--inset); }
+.intro, .steps, .close, .page { padding: var(--section-space) var(--inset); }
 .intro, .close { background: linear-gradient(98deg, #fff 42%, transparent), var(--grid), #f6f9ff; }
 /* Align the grid with the top edge of the scan. */
 .intro { background-position: left bottom; isolation: isolate; }
@@ -135,6 +135,7 @@ h1 {
   line-height: 1.02; letter-spacing: -.02em;
 }
 h1 span { display: block; }
+.intro h1 { font-size: clamp(30px, 4.05vw, 72px); }
 .intro .second { color: #687791; }
 .intro p {
   margin-top: clamp(12px, 1.2vw, 18px);
@@ -318,12 +319,6 @@ h1 span { display: block; }
 .escalate:hover, .escalate[aria-expanded="true"] { background: var(--markup); border-color: var(--markup); }
 .draft { margin-top: 12px; padding: 2px 0 2px 14px; border-left: 2px solid var(--markup); font-size: 15px; white-space: pre-line; }
 
-/* The three sources, as one statement. */
-.sources { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 16px clamp(24px, 6vw, 96px); align-items: end; }
-.sources h2 { font-size: clamp(26px, 3.3vw, 54px); font-weight: 800; font-stretch: 108%; line-height: 1.08; letter-spacing: -.018em; }
-.sources h2 span { display: block; }
-.sources p { font-size: clamp(17px, 1.35vw, 20px); max-width: 26em; padding-bottom: .3em; }
-
 /* Steps: the numbers sit in grid bubbles, as on the drawing. */
 .steps h2 { margin-bottom: clamp(18px, 1.8vw, 26px); font-size: clamp(24px, 2.7vw, 42px); font-weight: 800; font-stretch: 108%; line-height: 1.05; letter-spacing: -.015em; }
 .steps ol { --step-gap: clamp(20px, 2.6vw, 40px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px var(--step-gap); }
@@ -396,6 +391,7 @@ h1 span { display: block; }
   body { border-color: var(--rule); }
   main::after { display: none; }
   h1 { font-size: 7.7vw; font-stretch: 100%; }
+  .intro h1 { font-size: 6.5vw; }
   .close h2 { font-size: 9.2vw; font-stretch: 100%; }
   h1 span { text-wrap: balance; }
   .brand img { width: 108px; height: 34px; }
@@ -406,7 +402,7 @@ h1 span { display: block; }
   .sheet { grid-template-columns: minmax(0, 1fr); grid-template-areas: "floor" "visits" "issues" "layers" "info"; }
   .floor { height: 66vw; }
   .issues.cell { border-left: 0; }
-  .close, .sources { grid-template-columns: 1fr; }
+  .close { grid-template-columns: 1fr; }
   .steps ol { --step-gap: 18px; grid-template-columns: 1fr; gap: var(--step-gap); }
   .steps li { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; }
   .steps li::before { inset: 28px auto calc(-1 * var(--step-gap)) 14px; height: auto; width: 1px; background: none; border-left: 1px dashed var(--rule); }
