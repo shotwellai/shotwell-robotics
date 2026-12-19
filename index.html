@@ -18,8 +18,9 @@
   <meta property="og:image" content="https://shotwellrobotics.com/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
   <script type="module" src="grid.js"></script>
+  <script type="module" src="contact.js"></script>
   <script type="module" src="scan.js?v=6"></script>
   <!-- RB2B visitor identification, with the same key as shotwell.ai. It loads only on the live site. -->
   <script>if (/(^|\.)shotwellrobotics\.com$/.test(location.hostname)) !function(key) {if (window.reb2b) return;window.reb2b = {loaded: true};var s = document.createElement("script");s.async = true;s.src = "https://b2bjsstore.s3.us-west-2.amazonaws.com/b/" + key + "/" + key + ".js.gz";document.getElementsByTagName("script")[0].parentNode.insertBefore(s, document.getElementsByTagName("script")[0]);}("7N850HKY3RN1");</script>
@@ -203,14 +204,24 @@
     </section>
 
     <section class="close" id="contact" aria-labelledby="close-title">
-      <div>
+      <div class="close-copy">
         <h2 id="close-title">Start with one floor.</h2>
-        <p>Send us your plans and specs.</p>
+        <p>We’ll flag what’s off plan and show you where.</p>
+        <div class="close-actions">
+          <a class="button" href="mailto:hello@shotwellrobotics.com?subject=Site%20scan&amp;body=Hi%20Shotwell%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20request%20a%20scan%20for%20one%20floor.%20What%20do%20you%20need%20from%20me%20to%20get%20started%3F%0D%0A">Request a scan</a>
+          <div class="email">
+            <button type="button" class="copy-email" aria-label="Copy email address hello@shotwellrobotics.com" title="Copy email address">
+              <span>hello@shotwellrobotics.com</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="7" y="7" width="10" height="11" rx="1.5"/>
+                <path d="M4.5 13H3a1 1 0 0 1-1-1V3.5A1.5 1.5 0 0 1 3.5 2H12a1 1 0 0 1 1 1v1.5"/>
+              </svg>
+            </button>
+            <span role="status"></span>
+          </div>
+        </div>
       </div>
-      <div class="close-actions">
-        <a class="button" href="mailto:hello@shotwellrobotics.com?subject=Site%20scan">Get your site scanned</a>
-        <a class="email" href="mailto:hello@shotwellrobotics.com">hello@shotwellrobotics.com</a>
-      </div>
+      <img class="floor-stack" src="assets/floor-stack.svg" width="640" height="300" alt="">
     </section>
   </main>
 

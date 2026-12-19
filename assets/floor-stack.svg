@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" fill="none">
+  <title>Level 2 highlighted in a stack of floor plans</title>
+  <defs>
+    <g id="plan" stroke="currentColor" stroke-linejoin="round">
+      <path d="M0 0h360v200H0Z" stroke-width="1.9"/>
+      <path d="M4 4h352v192H4zM60 4v80m60-80v80m60-80v80m60-80v80m60-80v80M50 116v80m50-80v80m50-80v80m60-80v80m50-80v80m50-80v80M150 154h25m10 0h25m-30 0v42" stroke-width="2.6"/>
+      <path d="M4 84h21m10 0h50m10 0h50m10 0h50m10 0h50m10 0h50m10 0h21M4 116h16m10 0h40m10 0h40m10 0h31m10 0h18m10 0h31m10 0h40m10 0h40m10 0h16" stroke-width="3.3"/>
+      <g stroke-width="1.65">
+        <path id="bath" d="M37 84V57h6m10 0h7M25 84V74a10 10 0 0 1 10 10M43 57v10a10 10 0 0 0 10-10"/>
+        <use href="#bath" x="60"/><use href="#bath" x="120"/><use href="#bath" x="180"/><use href="#bath" x="240"/><use href="#bath" x="300"/>
+        <path id="suite" d="M29 116v24h7m9 0h5M20 116v10a10 10 0 0 0 10-10"/>
+        <use href="#suite" x="50"/><use href="#suite" x="100"/><use href="#suite" x="210"/><use href="#suite" x="260"/><use href="#suite" x="310"/>
+      </g>
+    </g>
+    <g id="floor" transform="matrix(.9 .25 -.88 .27 236 22)">
+      <g stroke="currentColor" stroke-width="1.2" opacity=".65">
+        <path d="M-25 0h410M-25 200h410M0-25v250M360-25v250"/>
+        <path d="M-10-10l20 20m340 180 20 20M350-10l20 20M-10 190l20 20" stroke-width="2"/>
+      </g>
+      <use href="#plan"/>
+    </g>
+  </defs>
+  <g stroke="#7895d5" opacity=".65" stroke-dasharray="4 5">
+    <path d="M236 2v162M560 89v165M60 52v165M384 143v155"/>
+    <path d="M128 33v160M452 60v165M338 32v175M162 86v175"/>
+  </g>
+  <use href="#floor" y="112" color="#7795d8" opacity=".58"/>
+  <!-- The middle floor matches the example on the sheet. -->
+  <g transform="translate(0 56)">
+    <g transform="matrix(.9 .25 -.88 .27 236 22)">
+      <path d="M0 200h360V0l5 5v200H5Z" fill="#98b5f3" stroke="#1b49c4" stroke-width="1.8"/>
+      <path d="M0 0h360v200H0z" fill="#e0ebff"/>
+      <path d="M-4-4h368v208H-4z" stroke="#1b49c4" stroke-width="1.6"/>
+    </g>
+    <use href="#floor" color="#1b49c4"/>
+    <path d="M240 1v83" transform="matrix(.9 .25 -.88 .27 236 22)" stroke="#ed9100" stroke-width="5"/>
+  </g>
+  <use href="#floor" color="#7d9cde" opacity=".54"/>
+  <g stroke="#1b49c4" stroke-width="1.6">
+    <path d="M452 138l54-73h48"/>
+    <circle cx="452" cy="138" r="5.5" fill="#f29a00" stroke="#fff" stroke-width="2"/>
+    <circle cx="573" cy="65" r="19" fill="#fff"/>
+  </g>
+  <text x="573" y="65" text-anchor="middle" dy=".36em" fill="#1b49c4" font-family="Arial, sans-serif" font-size="17" font-weight="600">L2</text>
+</svg>

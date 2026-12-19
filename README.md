@@ -25,10 +25,11 @@ Then visit http://localhost:8766.
 - `privacy/index.html`: the privacy notice. Keep it in step with the tracking that the page loads.
 - `assets/` contains Shotwell branding, the typeface, the link-preview image, and the four workflow illustrations in `workflow.svg`.
 - `assets/partition.svg` illustrates finding 1 before drywall goes up. The comparison uses the same drawing for both positions. Keep the offset and grid label in sync with the example in `scan.js`.
+- `assets/floor-stack.svg` highlights Level 2 beside the closing scan request.
 
 The page does not load `robots.js` or `assets/icons/`. They stay in the repository for a future page about the drywall robot.
 
-The contact links open an email draft to `hello@shotwellrobotics.com`. There is no form backend and no collection of submissions on this site.
+The scan request buttons open an email draft to `hello@shotwellrobotics.com`. The closing button includes a short message about scanning one floor. `contact.js` copies the displayed address or selects it for manual copying if the browser blocks clipboard access. There is no form backend and no collection of submissions on this site.
 
 ### Tracking
 
