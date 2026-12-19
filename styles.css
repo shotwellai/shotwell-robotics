@@ -422,7 +422,7 @@ h1 span { display: block; }
 .comparison h2 + p, .close p { font-size: clamp(17px, 1.35vw, 20px); margin-top: 9px; }
 .close-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .button { display: inline-flex; align-items: center; gap: 20px; padding: 15px 24px; background: var(--blue); color: var(--paper); font-weight: 700; text-decoration: none; }
-.site-header .button { font-size: 15px; padding: 10px 17px; }
+.site-header .button { font-size: 17px; padding: 12px 22px; }
 .button::after {
   content: "";
   width: 13px;
@@ -488,7 +488,7 @@ h1 span { display: block; }
   .button { font-size: clamp(14px, 3.8vw, 17px); padding: 13px 14px; gap: 10px; }
   .button::after { width: 11px; height: 11px; }
   .site-header { gap: 8px; }
-  .site-header .button { font-size: 13px; padding: 10px 12px; white-space: nowrap; }
+  .site-header .button { font-size: 14px; padding: 12px; white-space: nowrap; }
   .floor { height: 66vw; }
   .legend { flex-direction: column; gap: 9px; padding-block: 10px 12px; }
   .sheet-info { display: flex; width: 100%; justify-content: space-between; gap: 5px; align-items: center; }
